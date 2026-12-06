@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  MessageSquare, Image as ImageIcon, FolderClosed, FolderKanban, Workflow, Settings,
+  MessageSquare, Image as ImageIcon, FolderClosed, FolderKanban, Workflow, Settings, Users,
   Plus, Menu, X, LogOut, ChevronRight, CreditCard, MoreVertical, Share2, Pin, Archive, FolderInput, Search, Paperclip, Puzzle, Trash2, Edit2, Copy, ExternalLink, Bell
 } from 'lucide-react';
 import { BrandMark } from './brand-mark';
@@ -34,6 +34,7 @@ interface WorkspaceShellProps {
 
 const navigation = [
   { id: 'chat', label: 'Chat', to: '/assistant', icon: MessageSquare },
+  { id: 'social', label: 'Community', to: '/social', icon: Users },
   { id: 'images', label: 'Imagine', to: '/assistant?view=images', icon: ImageIcon },
   { id: 'library', label: 'My stuff', to: '/assistant?view=library', icon: FolderClosed },
   { id: 'automations', label: 'Automations', to: '/assistant?view=automations', icon: Workflow },
