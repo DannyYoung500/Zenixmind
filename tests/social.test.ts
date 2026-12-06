@@ -86,9 +86,9 @@ test('Zexilla is the social-first product identity while AI remains available', 
   const app = read('../src/App.tsx');
   const manifest = read('../public/manifest.webmanifest');
   assert.match(home, /Zexilla/);
-  assert.match(home, /Navigate to="\\/social"/);
-  assert.match(home, /to="\\/videos"/);
+  assert.match(home, /Navigate to="\/social"/);
+  assert.match(home, /to="\/videos"/);
   assert.match(social, /Zexilla/);
-  assert.match(app, /path="\\/assistant"/);
+  assert.match(app, /path="\/assistant"/);
   assert.match(manifest, /"name": "Zexilla"/);
 });
