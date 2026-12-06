@@ -468,6 +468,10 @@ export function SocialProfilePage() {
       ? await getSupabase().from('user_blocks').insert({ blocker_id: user.id, blocked_id: profile.id })
       : await getSupabase().from('user_blocks').delete().eq('blocker_id', user.id).eq('blocked_id', profile.id);
     if (result.error) { setBlocked(!next); setNotice(errorMessage(result.error, 'Could not update your block list.')); }
+    else if (next) {
+      await getSupabase().from('follows').delete().eq('follower_id', user.id).eq('following_id', profile.id);
+      setFollowing(false);
+    }
   };
 
   const reportProfile = async () => {
