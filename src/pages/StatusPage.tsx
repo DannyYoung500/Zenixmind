@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandMark } from '../components/brand-mark';
-import { CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertTriangle, RefreshCw } from 'lucide-react';
 
 interface StatusPayload {
   ok: boolean;
@@ -9,7 +9,7 @@ interface StatusPayload {
   time: string;
   commit: string | null;
   region: string | null;
-  checks: Array<{ name: string; ok: boolean; detail?: string }>;
+  checks: Array<{ name: string; ok: boolean; detail?: string; required?: boolean }>;
 }
 
 export function StatusPage() {
@@ -105,8 +105,11 @@ export function StatusPage() {
               <span className="capitalize text-white">{c.name}</span>
               <span className="flex items-center gap-2 text-xs text-zinc-400">
                 {c.detail}
+                {!c.ok && c.required === false && <span className="rounded-md border border-amber-400/20 bg-amber-400/[.06] px-1.5 py-0.5 text-[10px] text-amber-300">Optional</span>}
                 {c.ok ? (
                   <CheckCircle2 size={16} className="text-emerald-400" />
+                ) : c.required === false ? (
+                  <AlertTriangle size={16} className="text-amber-300" />
                 ) : (
                   <XCircle size={16} className="text-red-400" />
                 )}
