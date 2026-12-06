@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUp, Camera, Check, ChevronDown, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Sparkles, UserPlus, Users, Video, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Camera, Check, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
 import { BrandMark } from '../components/brand-mark';
@@ -61,7 +61,7 @@ function Avatar({ name, url, size = 'h-10 w-10' }: { name: string; url?: string 
   );
 }
 
-function SocialHeader({ active = 'feed' }: { active?: 'feed' | 'profile' }) {
+function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile'; profile?: Profile | null }) {
   const { user } = useAuth();
   return (
     <header className="sticky top-0 z-30 border-b border-white/[.07] bg-[#08080a]/95 backdrop-blur-xl">
@@ -73,7 +73,7 @@ function SocialHeader({ active = 'feed' }: { active?: 'feed' | 'profile' }) {
         </Link>
         <nav className="hidden items-center gap-1 sm:flex">
           <Link to="/social" aria-current={active === 'feed' ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs ${active === 'feed' ? 'bg-white/[.09] text-white' : 'text-zinc-500 hover:text-white'}`}>Feed</Link>
-          {user && <Link to={`/u/${user.id}`} className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Profile</Link>}
+          {user && profile && <Link to={'/u/' + profile.username} className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Profile</Link>}
           <Link to="/assistant" className="ml-2 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300 hover:bg-white/[.06]"><Sparkles size={13}/> AI workspace</Link>
         </nav>
         <div className="flex items-center gap-2">
@@ -82,31 +82,31 @@ function SocialHeader({ active = 'feed' }: { active?: 'feed' | 'profile' }) {
           ) : (
             <Link to="/login" className="rounded-full px-3 py-2 text-xs text-zinc-300 hover:bg-white/[.06]">Sign in</Link>
           )}
-          <Link to={user ? '/social?tab=profile' : '/signup'} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-zinc-200">{user ? 'My account' : 'Join ZenixMind'}</Link>
+          <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/signup'} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-zinc-200">{user ? 'My account' : 'Join ZenixMind'}</Link>
         </div>
       </div>
     </header>
   );
 }
 
-function SocialBottomNav() {
+function SocialBottomNav({ profile }: { profile?: Profile | null }) {
   const { user } = useAuth();
   return (
     <nav aria-label="Social navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-white/[.08] bg-[#09090b]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden">
       <Link to="/social" className="flex flex-col items-center gap-1 py-1.5 text-zinc-200"><Users size={18}/><span className="text-[9px]">Feed</span></Link>
-      <Link to="/social?tab=discover" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><ImageIcon size={18}/><span className="text-[9px]">Discover</span></Link>
+      <Link to="/social?tab=following" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Users size={18}/><span className="text-[9px]">Following</span></Link>
       <Link to="/assistant" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Sparkles size={18}/><span className="text-[9px]">AI</span></Link>
-      <Link to={user ? '/social?tab=profile' : '/login'} className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Avatar name={user?.name || 'You'} url={user?.avatarUrl} size="h-[19px] w-[19px]"/><span className="text-[9px]">Profile</span></Link>
+      <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/login'} className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} size="h-[19px] w-[19px]"/><span className="text-[9px]">Profile</span></Link>
     </nav>
   );
 }
 
-function SocialFrame({ children, active }: { children: React.ReactNode; active?: 'feed' | 'profile' }) {
+function SocialFrame({ children, active, profile }: { children: React.ReactNode; active?: 'feed' | 'profile'; profile?: Profile | null }) {
   return (
     <div className="min-h-[100dvh] bg-[#050506] pb-20 text-zinc-100 sm:pb-8">
-      <SocialHeader active={active}/>
+      <SocialHeader active={active} profile={profile}/>
       {children}
-      <SocialBottomNav/>
+      <SocialBottomNav profile={profile}/>
     </div>
   );
 }
@@ -207,13 +207,13 @@ function PostCard({ post, onLike, onComment }: { post: FeedPost; onLike: (post: 
             <Link to={`/u/${post.author_username}`} className="truncate text-[11px] text-zinc-600 hover:text-zinc-400">@{post.author_username}</Link>
             <span className="text-[10px] text-zinc-700">·</span>
             <time className="shrink-0 text-[10px] text-zinc-600" dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
-            <button type="button" className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full text-zinc-600 hover:bg-white/[.06] hover:text-white" aria-label="Post options"><MoreHorizontal size={17}/></button>
+
           </div>
           {post.body && <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-zinc-200">{post.body}</p>}
           {media.length > 0 && <div className={`mt-3 grid gap-1.5 overflow-hidden rounded-xl ${media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>{media.map((item, index) => item.type.startsWith('video/') ? <video key={item.path || index} src={item.url} controls playsInline preload="metadata" className="max-h-[440px] w-full rounded-lg bg-black object-contain"/> : <img key={item.path || index} src={item.url} alt="" loading="lazy" className="max-h-[440px] w-full rounded-lg bg-black object-cover"/>)}</div>}
           <div className="mt-4 flex items-center justify-between">
             <button type="button" onClick={() => onComment(post)} className="inline-flex items-center gap-2 text-[11px] text-zinc-500 hover:text-white"><MessageCircle size={16}/><span>{post.comments_count || 0}</span></button>
-            <button type="button" disabled className="inline-flex items-center gap-2 text-[11px] text-zinc-700"><Repeat2 size={16}/><span>0</span></button>
+
             <button type="button" onClick={() => onLike(post)} className={`inline-flex items-center gap-2 text-[11px] ${post.liked ? 'text-rose-400' : 'text-zinc-500 hover:text-rose-300'}`} aria-pressed={!!post.liked}><Heart size={16} fill={post.liked ? 'currentColor' : 'none'}/><span>{post.likes_count || 0}</span></button>
             <button type="button" onClick={() => void share()} className="inline-flex items-center gap-2 text-[11px] text-zinc-500 hover:text-white"><Share2 size={15}/><span className="hidden xs:inline">Share</span></button>
           </div>
@@ -293,7 +293,8 @@ export function SocialPage() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
-  const [tab, setTab] = useState<'for-you' | 'following'>('for-you');
+  const tab: 'for-you' | 'following' = searchParams.get('tab') === 'following' ? 'following' : 'for-you';
+  const setTab = (next: 'for-you' | 'following') => setSearchParams(current => { const params = new URLSearchParams(current); if (next === 'following') params.set('tab', 'following'); else params.delete('tab'); return params; }, { replace: true });
   const [replyingTo, setReplyingTo] = useState<FeedPost | null>(null);
 
   useEffect(() => {
@@ -349,7 +350,7 @@ export function SocialPage() {
   }, [replyingTo?.id]);
 
   return (
-    <SocialFrame>
+    <SocialFrame profile={profile}>
       <main className="mx-auto grid max-w-[1180px] gap-6 px-3 py-5 sm:px-6 lg:grid-cols-[minmax(0,680px)_280px] lg:py-8">
         <section className="min-w-0">
           <div className="mb-5 flex items-end justify-between gap-3 px-1">
@@ -391,6 +392,7 @@ export function SocialProfilePage() {
   const [handle, setHandle] = useState('');
   const [bio, setBio] = useState('');
   const [website, setWebsite] = useState('');
+  const [replyingTo, setReplyingTo] = useState<FeedPost | null>(null);
   const avatarInput = useRef<HTMLInputElement>(null);
   const isOwn = !!user && profile?.id === user.id;
 
@@ -462,7 +464,7 @@ export function SocialProfilePage() {
   };
 
   return (
-    <SocialFrame active="profile">
+    <SocialFrame active="profile" profile={profile}>
       <main className="mx-auto max-w-[920px] px-3 py-5 sm:px-6 sm:py-8">
         <Link to="/social" className="mb-5 inline-flex items-center gap-2 text-xs text-zinc-500 hover:text-white"><ArrowLeft size={14}/> Back to community</Link>
         {loading ? <div className="h-48 animate-pulse rounded-2xl bg-white/[.04]"/> : !profile ? <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] px-5 py-14 text-center"><p className="text-sm font-medium">Profile not found</p><p className="mt-2 text-xs text-zinc-600">This account may not exist.</p><Link to="/social" className="mt-4 inline-block text-xs text-zinc-300">Return to the feed</Link></div> : <>
@@ -476,7 +478,7 @@ export function SocialProfilePage() {
             {editing && isOwn && <div className="mt-6 grid gap-3 border-t border-white/[.08] pt-5"><label className="grid gap-1.5 text-[11px] text-zinc-500">Display name<input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={50} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Username<input value={handle} onChange={event => setHandle(event.target.value)} maxLength={24} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Bio<textarea value={bio} onChange={event => setBio(event.target.value.slice(0, 160))} rows={3} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Website<input value={website} onChange={event => setWebsite(event.target.value)} placeholder="https://" className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><div className="flex items-center justify-between"><span className="text-[10px] text-zinc-600">{bio.length}/160 characters</span><button type="button" onClick={() => void saveProfile()} disabled={saving} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black disabled:opacity-40">{saving ? 'Saving…' : 'Save profile'}</button></div></div>}
           </section>
           {notice && <p role="alert" className="mt-3 text-xs text-rose-300">{notice}</p>}
-          <div className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]"><div className="border-b border-white/[.07] px-5 py-4"><h2 className="text-xs font-semibold">Posts</h2></div>{posts.length ? posts.map(post => <PostCard key={post.id} post={post} onLike={async item => { if (!user) { navigate('/login'); return; } const liked = !item.liked; setPosts(current => current.map(p => p.id === item.id ? { ...p, liked, likes_count: Math.max(0, p.likes_count + (liked ? 1 : -1)) } : p)); const result = liked ? await getSupabase().from('post_likes').insert({ post_id: item.id, user_id: user.id }) : await getSupabase().from('post_likes').delete().eq('post_id', item.id).eq('user_id', user.id); if (result.error) void load(); }} onComment={() => navigate(`/social?post=${post.id}`)}/>) : <div className="px-5 py-12 text-center text-xs text-zinc-600">No posts yet.</div>}</div>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]"><div className="border-b border-white/[.07] px-5 py-4"><h2 className="text-xs font-semibold">Posts</h2></div>{posts.length ? posts.map(post => <PostCard key={post.id} post={post} onLike={async item => { if (!user) { navigate('/login'); return; } const liked = !item.liked; setPosts(current => current.map(p => p.id === item.id ? { ...p, liked, likes_count: Math.max(0, p.likes_count + (liked ? 1 : -1)) } : p)); const result = liked ? await getSupabase().from('post_likes').insert({ post_id: item.id, user_id: user.id }) : await getSupabase().from('post_likes').delete().eq('post_id', item.id).eq('user_id', user.id); if (result.error) void load(); }} onComment={setReplyingTo}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={count => setPosts(current => current.map(item => item.id === post.id ? { ...item, comments_count: count } : item))}/></div>}) : <div className="px-5 py-12 text-center text-xs text-zinc-600">No posts yet.</div>}</div>
         </>}
       </main>
     </SocialFrame>
