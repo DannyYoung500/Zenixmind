@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth-context';
 const highlights = [
   { icon: Users, title: 'Your community, in one feed', body: 'Follow people, see what they share and join conversations that matter to you.' },
   { icon: Compass, title: 'Discover people', body: 'Find creators, professionals and new voices beyond the people you already know.' },
-  { icon: Video, title: 'Videos worth finding', body: 'Explore short-form videos and share your own moments with the community.' },
+  { icon: Video, title: 'Reels worth watching', body: 'Watch vertical videos from creators and share your own moments with the community.' },
   { icon: BriefcaseBusiness, title: 'Build your presence', body: 'Create a profile that shows your interests, skills, projects and work.' },
   { icon: MessageCircle, title: 'Conversations that connect', body: 'Respond to posts, exchange ideas and grow relationships around shared interests.' },
   { icon: Sparkles, title: 'AI tools alongside your network', body: 'Open the integrated AI workspace when you need help creating or exploring an idea.' }
@@ -28,7 +28,7 @@ function NetworkPreview() {
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_155px]">
           <div className="min-w-0 border-r border-white/[.07]">
-            <div className="flex items-center justify-between px-4 pb-2 pt-4"><div><p className="text-sm font-semibold">Your feed</p><p className="mt-0.5 text-[10px] text-zinc-500">A little closer to your world</p></div><span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-[9px] text-blue-200">For you</span></div>
+            <div className="flex items-center justify-between px-4 pb-2 pt-4"><div><p className="text-sm font-semibold">Your home feed</p><p className="mt-1 text-[9px] text-zinc-500">Stories · Creators · Community</p><p className="mt-0.5 text-[10px] text-zinc-500">A little closer to your world</p></div><span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-[9px] text-blue-200">For you</span></div>
             <div className="flex gap-3 overflow-hidden px-4 py-3">
               {['Your story','Maya','Daniel','Amara'].map((name,i)=><div key={name} className="flex w-12 shrink-0 flex-col items-center gap-1.5"><div className={`rounded-full p-[2px] ${i===0?'bg-white/20':'bg-gradient-to-tr from-blue-400 via-violet-500 to-fuchsia-500'}`}><Avatar initials={name[0]} tone={['bg-slate-800','bg-rose-800','bg-sky-800','bg-emerald-800'][i]}/></div><span className="w-full truncate text-center text-[9px] text-zinc-400">{name}</span></div>)}
             </div>
@@ -48,7 +48,7 @@ function NetworkPreview() {
             <div className="rounded-xl border border-white/[.08] bg-white/[.025] p-3"><p className="text-[10px] font-semibold">Your profile</p><p className="mt-2 text-[9px] leading-4 text-zinc-500">Build a profile that reflects what you do and what matters to you.</p><div className="mt-3 h-1.5 rounded-full bg-white/10"><div className="h-1.5 w-2/3 rounded-full bg-blue-400"/></div></div>
           </aside>
         </div>
-        <div className="flex items-center justify-between border-t border-white/[.07] bg-black/20 px-4 py-3 text-[9px] text-zinc-500"><span>Feed · Discover · Videos · Profiles</span><span className="text-blue-200">One network. Many ways to connect.</span></div>
+        <div className="flex items-center justify-between border-t border-white/[.07] bg-black/20 px-4 py-3 text-[9px] text-zinc-500"><span>Home · Stories · Reels · Creators · Profiles</span><span className="text-blue-200">One network. Many ways to connect.</span></div>
       </div>
     </div>
   );
@@ -85,8 +85,8 @@ function PublicHome() {
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/[.07] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.16em] text-blue-200"><Users size={13}/> Your world. Your people. Your voice.</div>
             <h1 className="max-w-xl text-[2.8rem] font-extrabold leading-[.99] tracking-[-.07em] sm:text-6xl lg:text-[4.45rem]">Your people.<br/><span className="bg-gradient-to-r from-blue-300 via-sky-200 to-violet-300 bg-clip-text text-transparent">Your next chapter.</span></h1>
             <p className="mt-6 max-w-lg text-[15px] leading-7 text-zinc-400 sm:text-base">A social network to share everyday moments, discover new voices, watch videos and build meaningful connections—personally and professionally.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><Link to="/signup" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-blue-500 px-6 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-400">Create your free account <ArrowRight size={16}/></Link><Link to="/social" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-white transition hover:bg-white/[.06]">Explore the feed <ArrowUpRight size={15}/></Link></div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[11px] text-zinc-500"><span className="flex items-center gap-2"><Users size={14} className="text-blue-300"/> Meet people</span><span className="flex items-center gap-2"><Video size={14} className="text-blue-300"/> Discover videos</span><span className="flex items-center gap-2"><BriefcaseBusiness size={14} className="text-blue-300"/> Grow your network</span></div>
+            <div className="mt-8 flex flex-wrap gap-3"><Link to="/signup" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-blue-500 px-6 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-400">Create your free account <ArrowRight size={16}/></Link><Link to="/social" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-sm font-semibold text-white transition hover:bg-white/[.06]">Explore the community <ArrowUpRight size={15}/></Link></div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[11px] text-zinc-500"><span className="flex items-center gap-2"><Users size={14} className="text-blue-300"/> Meet people</span><span className="flex items-center gap-2"><Video size={14} className="text-blue-300"/> Watch Reels</span><span className="flex items-center gap-2"><BriefcaseBusiness size={14} className="text-blue-300"/> Grow your network</span></div>
           </div>
           <NetworkPreview/>
         </div>
@@ -113,7 +113,7 @@ function PublicHome() {
       </section>
 
       <section className="border-b border-white/[.06]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between"><div><p className="text-2xl font-bold tracking-[-.04em]">Find your people. Start something.</p><p className="mt-2 text-sm text-zinc-500">Join the community and make your corner of Zexilla yours.</p></div><div className="flex flex-wrap gap-3"><Link to="/discover" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold hover:bg-white/[.06]">Discover people <Users size={14}/></Link><Link to="/videos" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold hover:bg-white/[.06]">Watch videos <Play size={14}/></Link><Link to="/signup" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-500 px-5 text-sm font-bold text-white hover:bg-blue-400">Join Zexilla <ArrowRight size={15}/></Link></div></div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between"><div><p className="text-2xl font-bold tracking-[-.04em]">Find your people. Start something.</p><p className="mt-2 text-sm text-zinc-500">Join the community and make your corner of Zexilla yours.</p></div><div className="flex flex-wrap gap-3"><Link to="/discover" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold hover:bg-white/[.06]">Discover people <Users size={14}/></Link><Link to="/videos" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold hover:bg-white/[.06]">Watch Reels <Play size={14}/></Link><Link to="/signup" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-500 px-5 text-sm font-bold text-white hover:bg-blue-400">Join Zexilla <ArrowRight size={15}/></Link></div></div>
       </section>
 
       <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-xs text-zinc-600 sm:px-6 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-2"><BrandMark size={24}/><span className="font-extrabold tracking-wide text-zinc-300">ZEXILLA</span></div><p>© {new Date().getFullYear()} Zexilla. Connect. Share. Grow.</p><div className="flex flex-wrap gap-5"><Link to="/social" className="hover:text-white">Community</Link><Link to="/discover" className="hover:text-white">Discover</Link><Link to="/videos" className="hover:text-white">Videos</Link><Link to="/pricing" className="hover:text-white">Pricing</Link><Link to="/status" className="hover:text-white">Status</Link><Link to="/login" className="hover:text-white">Log in</Link></div></footer>
