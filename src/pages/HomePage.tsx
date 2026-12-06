@@ -108,9 +108,9 @@ function PublicHome() {
       <section id="home" className="relative overflow-hidden px-5 pb-24 pt-20 sm:px-8 sm:pt-28">
         <div className="pointer-events-none absolute left-1/2 top-[-240px] h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-[#8b5cf6]/[.07] blur-[110px]" />
         <div className="relative mx-auto max-w-5xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[.28em] text-zinc-500">Your intelligent AI assistant</p>
-          <h1 className="mx-auto mt-6 max-w-4xl text-[clamp(3.2rem,8vw,6.9rem)] font-semibold leading-[.94] tracking-[-.075em] text-zinc-100">Hi, I am ZenixMind AI</h1>
-          <p className="mx-auto mt-7 max-w-2xl text-[15px] leading-7 text-zinc-400 sm:text-[17px]">A natural AI assistant for questions, ideas, learning, research, writing, code, and everyday conversations.</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[.28em] text-zinc-500">A social world powered by AI</p>
+          <h1 className="mx-auto mt-6 max-w-4xl text-[clamp(3.2rem,8vw,6.9rem)] font-semibold leading-[.94] tracking-[-.075em] text-zinc-100">Connect. Create. Share.</h1>
+          <p className="mx-auto mt-7 max-w-2xl text-[15px] leading-7 text-zinc-400 sm:text-[17px]">Meet people, share ideas, discover creators and explore a global community — with ZenixMind AI ready whenever you need it.</p>
           <div className="mx-auto mt-11 max-w-4xl"><LandingComposer /></div>
         </div>
       </section>
@@ -182,9 +182,9 @@ export function HomePage() {
     );
   }
 
-  // Signed-in users go straight into the real AI workspace.
+  // The social feed is the primary signed-in destination; AI remains available in the workspace.
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/social" replace />;
   }
 
   return <PublicHome />;
