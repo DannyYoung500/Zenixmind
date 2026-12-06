@@ -44,6 +44,7 @@ test('social foundation migration protects profiles, posts, follows, likes and r
 test('social pages are public to browse while posting and interactions require authentication', () => {
   const app = read('../src/App.tsx');
   const social = read('../src/pages/SocialPage.tsx');
+  const prompt = read('../api/_lib/zenix-system-prompt.ts');
   assert.match(app, /path="\/social" element=\{<SocialPage \/>\}/);
   assert.match(app, /path="\/u\/:username" element=\{<SocialProfilePage \/>\}/);
   assert.match(social, /if \(!user\).*Sign in/i);
@@ -54,6 +55,8 @@ test('social pages are public to browse while posting and interactions require a
   assert.match(social, /MAX_MEDIA_FILES = 4/);
   assert.match(social, /MAX_MEDIA_BYTES = 25 \* 1024 \* 1024/);
   assert.match(social, /\.storage\.from\('social-media'\)/);
+  assert.match(prompt, /public Community social feed/i);
+  assert.match(prompt, /Do not claim that direct messages, Stories, reposts/);
 });
 
 test('AI workspace remains available alongside social routes', () => {
@@ -61,4 +64,5 @@ test('AI workspace remains available alongside social routes', () => {
   assert.match(app, /path="\/assistant"/);
   assert.match(app, /path="\/assistant\/voice"/);
   assert.match(app, /path="\/social"/);
+  assert.match(read('../src/components/workspace-shell.tsx'), /label: 'Community'/);
 });
