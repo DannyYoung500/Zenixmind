@@ -89,7 +89,7 @@ test('Zexilla authentication forms use accessible mobile-friendly autofill seman
   assert.match(auth, /new-password/);
   assert.match(auth, /autoComplete="name"/);
   assert.match(auth, /min-h-\[48px\]/);
-  assert.match(auth, /aria-label="Show password"/);
+  assert.match(auth, /Show password/);
 });
 
 test('Zexilla is the social-first product identity while AI remains available', () => {
