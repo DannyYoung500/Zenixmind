@@ -14,11 +14,12 @@ create unique index profiles_username_lower_uidx on public.profiles (lower(usern
 create table public.posts (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null references public.profiles(id) on delete cascade,
-  body text not null default '' check (char_length(body) between 1 and 5000),
+  body text not null default '' check (char_length(btrim(body)) <= 5000),
   media jsonb not null default '[]'::jsonb check (jsonb_typeof(media) = 'array' and jsonb_array_length(media) <= 4),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  deleted_at timestamptz
+  deleted_at timestamptz,
+  constraint posts_require_text_or_media check (char_length(btrim(body)) > 0 or jsonb_array_length(media) > 0)
 );
 
 create table public.follows (
