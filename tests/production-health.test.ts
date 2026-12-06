@@ -184,3 +184,11 @@ test('route pages are lazy-loaded so the initial mobile bundle does not include 
   assert.match(app, /<Suspense fallback=\{<PageLoading \/>\}>/);
   assert.doesNotMatch(app, /import \{ AssistantPage \} from '\.\/pages\/AssistantPage'/);
 });
+
+
+test('status page distinguishes optional integration setup from required service failures', () => {
+  const statusPage = read('../src/pages/StatusPage.tsx');
+  assert.match(statusPage, /required\?: boolean/);
+  assert.match(statusPage, /c\.required === false/);
+  assert.match(statusPage, /AlertTriangle/);
+});
