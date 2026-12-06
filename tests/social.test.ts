@@ -36,6 +36,9 @@ test('social foundation migration protects profiles, posts, follows, likes and r
   assert.match(migration, /create policy/i);
   assert.match(migration, /unique index profiles_username_lower_uidx/i);
   assert.match(migration, /prevent_self_follow/i);
+  assert.match(migration, /social_post_feed with \(security_invoker = true\)/i);
+  assert.match(migration, /social-media/);
+  assert.match(migration, /storage\.foldername\(name\)/);
 });
 
 test('social pages are public to browse while posting and interactions require authentication', () => {
@@ -48,6 +51,9 @@ test('social pages are public to browse while posting and interactions require a
   assert.match(social, /\.from\('post_likes'\)/);
   assert.match(social, /\.from\('follows'\)/);
   assert.match(social, /\.from\('post_comments'\)/);
+  assert.match(social, /MAX_MEDIA_FILES = 4/);
+  assert.match(social, /MAX_MEDIA_BYTES = 25 \* 1024 \* 1024/);
+  assert.match(social, /\.storage\.from\('social-media'\)/);
 });
 
 test('AI workspace remains available alongside social routes', () => {
