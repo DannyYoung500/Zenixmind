@@ -26,6 +26,7 @@ const OwnerSystemPage = lazy(() => import('./pages/OwnerSystemPage'));
 const StatusPage = lazy(() => import('./pages/StatusPage'));
 const SocialPage = lazy(() => import('./pages/SocialPage').then(({ SocialPage }) => ({ default: SocialPage })));
 const SocialProfilePage = lazy(() => import('./pages/SocialPage').then(({ SocialProfilePage }) => ({ default: SocialProfilePage })));
+const VideosPage = lazy(() => import('./pages/SocialPage').then(({ VideosPage }) => ({ default: VideosPage })));
 
 function PageLoading() {
   return (
@@ -68,6 +69,7 @@ export function App() {
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/status" element={<StatusPage />} />
             <Route path="/social" element={<SocialPage />} />
+            <Route path="/videos" element={<VideosPage />} />
             <Route path="/u/:username" element={<SocialProfilePage />} />
             <Route path="/share/:token" element={<SharedConversationPage />} />
             <Route path="/login" element={<LoginPage />} />
