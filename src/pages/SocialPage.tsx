@@ -398,6 +398,23 @@ export function SocialPage() {
 }
 
 
+function AutoPlaySocialVideo({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) void video.play().catch(() => undefined);
+        else video.pause();
+      }
+    }, { threshold: [0, 0.6, 1] });
+    observer.observe(video);
+    return () => { observer.disconnect(); video.pause(); };
+  }, []);
+  return <video ref={videoRef} src={src} controls muted loop playsInline preload="metadata" className="max-h-[76dvh] w-full bg-black object-contain"/>;
+}
+
 export function VideosPage() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -449,13 +466,13 @@ export function VideosPage() {
 
   return (
     <SocialFrame>
-      <main className="mx-auto max-w-[900px] px-3 py-5 pb-10 sm:px-6">
+      <main className="mx-auto max-w-[720px] px-3 py-5 pb-10 sm:px-6">
         <div className="mb-5 flex items-end justify-between">
           <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-600">Watch and discover</p><h1 className="mt-1 text-2xl font-semibold tracking-[-.05em]">Videos</h1><p className="mt-1 text-xs text-zinc-500">Short videos shared by the community.</p></div>
           <Link to="/social" className="text-xs text-zinc-400 hover:text-white">Back to feed</Link>
         </div>
         {loading || authLoading ? <div className="h-[65dvh] animate-pulse rounded-2xl bg-white/[.04]"/> : posts.length ? (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid snap-y snap-proximity gap-5 md:grid-cols-1">
             {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
               <article key={post.id + '-' + index} className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0b0b0e]">
                 <div className="bg-black"><video src={item.url} controls playsInline preload="metadata" className="max-h-[70dvh] w-full object-contain md:h-[480px]"/></div>
