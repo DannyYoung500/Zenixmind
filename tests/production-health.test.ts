@@ -168,3 +168,9 @@ test('chat tools expose a selectable Deep Research mode separate from Think Hard
   assert.match(assistant, /let requestDeepResearch = deepResearch/);
   assert.match(assistant, /research: requestDeepResearch/);
 });
+
+
+test('production build runs the TypeScript check before tests and bundling', () => {
+  const pkg = JSON.parse(read('../package.json'));
+  assert.equal(pkg.scripts.build, 'npm run lint && npm test && vite build');
+});
