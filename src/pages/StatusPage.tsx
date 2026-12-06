@@ -49,12 +49,12 @@ export function StatusPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#050506] text-zinc-100">
-      <header className="border-b border-white/[.06]">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+    <div className="min-h-screen bg-[#080a10] text-zinc-100">
+      <header className="border-b border-white/[.08] bg-[#080a10]">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2">
             <BrandMark size={28} />
-            <span className="text-sm font-medium">ZenixMind Status</span>
+            <span className="text-sm font-medium">Zexilla Status</span>
           </Link>
           <button
             type="button"

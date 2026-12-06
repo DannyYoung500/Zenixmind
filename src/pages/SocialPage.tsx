@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUp, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Bell, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
 import { BrandMark } from '../components/brand-mark';
@@ -64,7 +64,7 @@ function Avatar({ name, url, size = 'h-10 w-10' }: { name: string; url?: string 
 function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile'; profile?: Profile | null }) {
   const { user } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[.07] bg-[#08080a]/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/[.07] bg-[#0b101a]/95 backdrop-blur-xl">
       <div className="mx-auto flex h-[62px] max-w-[1320px] items-center justify-between px-4 sm:px-6">
         <Link to="/social" className="flex items-center gap-2.5">
           <BrandMark size={31} />
@@ -73,7 +73,9 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
         </Link>
         <nav className="hidden items-center gap-1 sm:flex">
           <Link to="/social" aria-current={active === 'feed' ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs ${active === 'feed' ? 'bg-white/[.09] text-white' : 'text-zinc-500 hover:text-white'}`}>Feed</Link>
+          <Link to="/discover" className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Discover</Link>
           <Link to="/videos" className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Videos</Link>
+          {user && <Link to="/notifications" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white"><Bell size={14}/> Notifications</Link>}
           {user && profile && <Link to={'/u/' + profile.username} className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Profile</Link>}
           <Link to="/assistant" className="ml-2 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300 hover:bg-white/[.06]"><Sparkles size={13}/> AI workspace</Link>
         </nav>
@@ -93,9 +95,12 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
 function SocialBottomNav({ profile }: { profile?: Profile | null }) {
   const { user } = useAuth();
   return (
-    <nav aria-label="Social navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-white/[.08] bg-[#09090b]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden">
+    <nav aria-label="Social navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-white/[.08] bg-[#09090b]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden">
       <Link to="/social" className="flex flex-col items-center gap-1 py-1.5 text-zinc-200"><Users size={18}/><span className="text-[9px]">Feed</span></Link>
+      <Link to="/discover" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Users size={18}/><span className="text-[9px]">Discover</span></Link>
       <Link to="/videos" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><ImageIcon size={18}/><span className="text-[9px]">Videos</span></Link>
+      {user && <Link to="/notifications" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Bell size={18}/><span className="text-[9px]">Alerts</span></Link>}
+      {!user && <Link to="/login" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Bell size={18}/><span className="text-[9px]">Alerts</span></Link>}
       <Link to="/assistant" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Sparkles size={18}/><span className="text-[9px]">AI</span></Link>
       <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/login'} className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} size="h-[19px] w-[19px]"/><span className="text-[9px]">Profile</span></Link>
     </nav>
@@ -104,7 +109,7 @@ function SocialBottomNav({ profile }: { profile?: Profile | null }) {
 
 function SocialFrame({ children, active, profile }: { children: React.ReactNode; active?: 'feed' | 'profile'; profile?: Profile | null }) {
   return (
-    <div className="min-h-[100dvh] bg-[#050506] pb-20 text-zinc-100 sm:pb-8">
+    <div className="min-h-[100dvh] bg-[#080a10] pb-20 text-zinc-100 sm:pb-8">
       <SocialHeader active={active} profile={profile}/>
       {children}
       <SocialBottomNav profile={profile}/>
@@ -170,7 +175,7 @@ function PostComposer({ onPosted, profile }: { onPosted: () => void; profile: Pr
   };
 
   return (
-    <section className="rounded-2xl border border-white/[.09] bg-[#0c0c0f] p-4 sm:p-5">
+    <section className="rounded-2xl border border-white/[.09] bg-[#111722] p-4 sm:p-5">
       <div className="flex gap-3">
         <Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl}/>
         <div className="min-w-0 flex-1">
@@ -376,20 +381,20 @@ export function SocialPage() {
             <Link to="/assistant" className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-400 hover:text-white sm:hidden"><Sparkles size={13}/> AI</Link>
           </div>
           {user && profile && <div className="mb-4"><PostComposer profile={profile} onPosted={() => void loadFeed()}/></div>}
-          {user && !profile && <div className="mb-4 rounded-2xl border border-white/[.08] bg-[#0c0c0f] px-4 py-4 text-xs text-zinc-500">{notice || 'Preparing your public profile…'}</div>}
-          {!user && <div className="mb-4 rounded-2xl border border-white/[.09] bg-[#0c0c0f] p-4"><p className="text-sm font-medium">Join the conversation</p><p className="mt-1 text-xs text-zinc-500">Anyone can explore public posts. Sign in to publish, follow creators and reply.</p><div className="mt-3 flex gap-2"><Link to="/signup" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create account</Link><Link to="/login" className="rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300">Sign in</Link></div></div>}
+          {user && !profile && <div className="mb-4 rounded-2xl border border-white/[.08] bg-[#111722] px-4 py-4 text-xs text-zinc-500">{notice || 'Preparing your public profile…'}</div>}
+          {!user && <div className="mb-4 rounded-2xl border border-white/[.09] bg-[#111722] p-4"><p className="text-sm font-medium">Join the conversation</p><p className="mt-1 text-xs text-zinc-500">Anyone can explore public posts. Sign in to publish, follow creators and reply.</p><div className="mt-3 flex gap-2"><Link to="/signup" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create account</Link><Link to="/login" className="rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300">Sign in</Link></div></div>}
           {notice && posts.length > 0 && <p role="alert" className="mb-3 rounded-xl border border-rose-400/15 bg-rose-400/[.05] px-3 py-2 text-xs text-rose-200">{notice}</p>}
           <div className="mb-3 flex gap-1 rounded-full border border-white/[.08] bg-[#0b0b0d] p-1">
             <button type="button" onClick={() => setTab('for-you')} aria-pressed={tab === 'for-you'} className={`flex-1 rounded-full py-2 text-xs ${tab === 'for-you' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}>For you</button>
             <button type="button" onClick={() => setTab('following')} aria-pressed={tab === 'following'} className={`flex-1 rounded-full py-2 text-xs ${tab === 'following' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}>Following</button>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]">
+          <div className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0e131d]">
             {loading || authLoading ? <div className="space-y-4 p-6"><div className="h-4 w-32 animate-pulse rounded bg-white/[.06]"/><div className="h-16 animate-pulse rounded bg-white/[.04]"/><div className="h-16 animate-pulse rounded bg-white/[.04]"/></div> : posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onLike={toggleLike} onComment={setReplyingTo} onReport={reportPost}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateCommentCount}/></div>}</div>) : <div className="px-5 py-14 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><Users size={20} className="text-zinc-500"/></div><p className="mt-4 text-sm font-medium">{notice ? 'Community feed unavailable' : 'It is quiet here for now'}</p><p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Be among the first to share something with the world.'}</p>{notice && <button type="button" onClick={() => void loadFeed()} className="mt-4 rounded-full border border-white/[.12] px-4 py-2 text-xs text-zinc-300">Try again</button>}</div>}
           </div>
         </section>
         <aside className="hidden space-y-4 lg:block">
-          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] p-5"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-600">Welcome to Zexilla</p><h2 className="mt-3 text-lg font-semibold leading-6">Your voice belongs here.</h2><p className="mt-2 text-xs leading-5 text-zinc-500">Follow people, share what you are making and find conversations beyond your timeline.</p><Link to="/signup" className="mt-4 inline-flex items-center gap-2 text-xs text-zinc-200 hover:text-white">Create your account <ArrowUp size={13}/></Link></div>
-          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] p-5"><p className="text-xs font-semibold">Your AI workspace</p><p className="mt-1 text-[11px] leading-5 text-zinc-500">Need help creating a post, image or idea? Zexilla AI is one tap away.</p><Link to="/assistant" className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-300"><Sparkles size={13}/> Open AI chat</Link></div>
+          <div className="rounded-2xl border border-white/[.08] bg-[#111722] p-5"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-600">Welcome to Zexilla</p><h2 className="mt-3 text-lg font-semibold leading-6">Your voice belongs here.</h2><p className="mt-2 text-xs leading-5 text-zinc-500">Follow people, share what you are making and find conversations beyond your timeline.</p><Link to="/signup" className="mt-4 inline-flex items-center gap-2 text-xs text-zinc-200 hover:text-white">Create your account <ArrowUp size={13}/></Link></div>
+          <div className="rounded-2xl border border-white/[.08] bg-[#111722] p-5"><p className="text-xs font-semibold">Your AI workspace</p><p className="mt-1 text-[11px] leading-5 text-zinc-500">Need help creating a post, image or idea? Zexilla AI is one tap away.</p><Link to="/assistant" className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-300"><Sparkles size={13}/> Open AI chat</Link></div>
           <p className="px-2 text-[10px] leading-5 text-zinc-700">Be respectful. You can block, report and manage your privacy as community safety tools are rolled out.</p>
         </aside>
       </main>
@@ -474,7 +479,7 @@ export function VideosPage() {
         {loading || authLoading ? <div className="h-[65dvh] animate-pulse rounded-2xl bg-white/[.04]"/> : posts.length ? (
           <div className="grid snap-y snap-proximity gap-5 md:grid-cols-1">
             {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
-              <article key={post.id + '-' + index} className="snap-start overflow-hidden rounded-2xl border border-white/[.08] bg-[#0b0b0e]">
+              <article key={post.id + '-' + index} className="snap-start overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722]">
                 <div className="bg-black"><AutoPlaySocialVideo src={item.url}/></div>
                 <div className="p-4">
                   <div className="flex items-center gap-2">
@@ -493,7 +498,7 @@ export function VideosPage() {
             )))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] px-5 py-16 text-center">
+          <div className="rounded-2xl border border-white/[.08] bg-[#111722] px-5 py-16 text-center">
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><ImageIcon size={20} className="text-zinc-500"/></div>
             <p className="mt-4 text-sm font-medium">{notice ? 'Videos unavailable' : 'No videos yet'}</p>
             <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Share the first short video with the Zexilla community.'}</p>
@@ -630,8 +635,10 @@ export function SocialProfilePage() {
     <SocialFrame active="profile" profile={profile}>
       <main className="mx-auto max-w-[920px] px-3 py-5 sm:px-6 sm:py-8">
         <Link to="/social" className="mb-5 inline-flex items-center gap-2 text-xs text-zinc-500 hover:text-white"><ArrowLeft size={14}/> Back to community</Link>
-        {loading ? <div className="h-48 animate-pulse rounded-2xl bg-white/[.04]"/> : !profile ? <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] px-5 py-14 text-center"><p className="text-sm font-medium">{notice ? 'Profile temporarily unavailable' : 'Profile not found'}</p><p className="mt-2 text-xs text-zinc-600">{notice || 'This account may not exist.'}</p><Link to="/social" className="mt-4 inline-block text-xs text-zinc-300">Return to the feed</Link></div> : <>
-          <section className="rounded-2xl border border-white/[.08] bg-[#0c0c0f] p-5 sm:p-7">
+        {loading ? <div className="h-48 animate-pulse rounded-2xl bg-white/[.04]"/> : !profile ? <div className="rounded-2xl border border-white/[.08] bg-[#111722] px-5 py-14 text-center"><p className="text-sm font-medium">{notice ? 'Profile temporarily unavailable' : 'Profile not found'}</p><p className="mt-2 text-xs text-zinc-600">{notice || 'This account may not exist.'}</p><Link to="/social" className="mt-4 inline-block text-xs text-zinc-300">Return to the feed</Link></div> : <>
+          <section className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722]">
+            <div aria-hidden="true" className="h-28 bg-[radial-gradient(ellipse_at_75%_25%,rgba(96,165,250,.55),transparent_40%),radial-gradient(ellipse_at_15%_80%,rgba(139,92,246,.3),transparent_42%),linear-gradient(120deg,#172033,#20283a_55%,#151b28)] sm:h-36"/>
+            <div className="p-5 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-4"><div className="relative"><Avatar name={profile.display_name} url={profile.avatar_url} size="h-20 w-20 sm:h-24 sm:w-24"/>{isOwn && <button type="button" onClick={() => avatarInput.current?.click()} title="Change profile photo" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-[#0c0c0f] bg-white text-black"><Camera size={14}/></button>}<input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event => void uploadAvatar(event.target.files?.[0])}/></div><div className="min-w-0"><h1 className="truncate text-xl font-semibold tracking-[-.04em]">{profile.display_name}</h1><p className="mt-1 text-xs text-zinc-500">@{profile.username}</p><p className="mt-2 text-[11px] text-zinc-600">Zexilla member</p></div></div>
               {isOwn ? <button type="button" onClick={() => setEditing(value => !value)} className="rounded-full border border-white/[.13] px-4 py-2 text-xs text-zinc-200 hover:bg-white/[.05]">{editing ? 'Cancel' : 'Edit profile'}</button> : <div className="flex flex-wrap gap-2">{user ? <><button type="button" onClick={() => void toggleFollow()} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${following ? 'border border-white/[.15] text-zinc-200' : 'bg-white text-black'}`}>{following ? <Check size={13}/> : <UserPlus size={13}/>} {following ? 'Following' : 'Follow'}</button><button type="button" onClick={() => void toggleBlock()} className="rounded-full border border-white/[.13] px-3 py-2 text-xs text-zinc-300">{blocked ? 'Unblock' : 'Block'}</button><button type="button" onClick={() => void reportProfile()} className="rounded-full border border-white/[.13] px-3 py-2 text-xs text-zinc-300">Report</button></> : <Link to="/login" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Follow</Link>}</div>}
@@ -639,9 +646,10 @@ export function SocialProfilePage() {
             {profile.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-zinc-300">{profile.bio}</p>}
             {profile.website && <a href={profile.website.startsWith('http') ? profile.website : `https://${profile.website}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-sky-300 hover:underline">{profile.website}</a>}
             {editing && isOwn && <div className="mt-6 grid gap-3 border-t border-white/[.08] pt-5"><label className="grid gap-1.5 text-[11px] text-zinc-500">Display name<input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={50} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Username<input value={handle} onChange={event => setHandle(event.target.value)} maxLength={24} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Bio<textarea value={bio} onChange={event => setBio(event.target.value.slice(0, 160))} rows={3} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Website<input value={website} onChange={event => setWebsite(event.target.value)} placeholder="https://" className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><div className="flex items-center justify-between"><span className="text-[10px] text-zinc-600">{bio.length}/160 characters</span><button type="button" onClick={() => void saveProfile()} disabled={saving} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black disabled:opacity-40">{saving ? 'Saving…' : 'Save profile'}</button></div></div>}
+            </div>
           </section>
           {notice && <p role="alert" className="mt-3 text-xs text-rose-300">{notice}</p>}
-          <div className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]"><div className="border-b border-white/[.07] px-5 py-4"><h2 className="text-xs font-semibold">Posts</h2></div>{posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onReport={reportPost} onLike={async item => { if (!user) { navigate('/login'); return; } const liked = !item.liked; setPosts(current => current.map(p => p.id === item.id ? { ...p, liked, likes_count: Math.max(0, p.likes_count + (liked ? 1 : -1)) } : p)); const result = liked ? await getSupabase().from('post_likes').insert({ post_id: item.id, user_id: user.id }) : await getSupabase().from('post_likes').delete().eq('post_id', item.id).eq('user_id', user.id); if (result.error) void load(); }} onComment={setReplyingTo}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateProfileCommentCount}/></div>})</div>) : <div className="px-5 py-12 text-center text-xs text-zinc-600">No posts yet.</div>}</div>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0e131d]"><div className="border-b border-white/[.07] px-5 py-4"><h2 className="text-xs font-semibold">Posts</h2></div>{posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onReport={reportPost} onLike={async item => { if (!user) { navigate('/login'); return; } const liked = !item.liked; setPosts(current => current.map(p => p.id === item.id ? { ...p, liked, likes_count: Math.max(0, p.likes_count + (liked ? 1 : -1)) } : p)); const result = liked ? await getSupabase().from('post_likes').insert({ post_id: item.id, user_id: user.id }) : await getSupabase().from('post_likes').delete().eq('post_id', item.id).eq('user_id', user.id); if (result.error) void load(); }} onComment={setReplyingTo}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateProfileCommentCount}/></div>})</div>) : <div className="px-5 py-12 text-center text-xs text-zinc-600">No posts yet.</div>}</div>
         </>}
       </main>
     </SocialFrame>

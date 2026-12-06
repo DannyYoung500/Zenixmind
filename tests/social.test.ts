@@ -80,6 +80,18 @@ test('AI workspace remains available alongside social routes', () => {
   assert.match(read('../src/components/workspace-shell.tsx'), /label: 'Community'/);
 });
 
+test('Zexilla authentication forms use accessible mobile-friendly autofill semantics', () => {
+  const auth = read('../src/pages/LoginPage.tsx');
+  assert.match(auth, /htmlFor="login-email"/);
+  assert.match(auth, /id="login-email"/);
+  assert.match(auth, /autoComplete="email"/);
+  assert.match(auth, /current-password/);
+  assert.match(auth, /new-password/);
+  assert.match(auth, /autoComplete="name"/);
+  assert.match(auth, /min-h-\[48px\]/);
+  assert.match(auth, /Show password/);
+});
+
 test('Zexilla is the social-first product identity while AI remains available', () => {
   const home = read('../src/pages/HomePage.tsx');
   const social = read('../src/pages/SocialPage.tsx');
@@ -88,7 +100,40 @@ test('Zexilla is the social-first product identity while AI remains available', 
   assert.match(home, /Zexilla/);
   assert.match(home, /Navigate to="\/social"/);
   assert.match(home, /to="\/videos"/);
+  assert.match(home, /share everyday moments/);
+  assert.match(home, /Professional network/);
+  assert.match(home, /Discover videos/);
+  assert.match(home, /Discover people/);
+  assert.match(home, /Create your free account/);
+  assert.match(home, /aria-label="Mobile navigation"/);
+  assert.match(home, /aria-label="Mobile navigation"/);
+  assert.match(home, /overflow-x-auto/);
   assert.match(social, /Zexilla/);
+  assert.match(social, /aria-hidden="true" className="h-28 bg-\[radial-gradient/);
   assert.match(app, /path="\/assistant"/);
   assert.match(manifest, /"name": "Zexilla"/);
+  const document = read('../index.html');
+  assert.match(document, /<title>Zexilla \| Connect\. Share\. Grow\.<\/title>/);
+  assert.match(document, /property="og:description" content="Connect with friends, share moments, discover videos and build your professional network on Zexilla\."/);
+  assert.match(document, /name="twitter:description" content="Connect with friends, share moments, discover videos and build your professional network on Zexilla\."/);
+  assert.match(document, /property="og:url" content="https:\/\/zexilla\.vercel\.app"/);
+});
+
+
+test('public product pages use Zexilla social-network positioning consistently', () => {
+  const pricing = read('../src/pages/PricingPage.tsx');
+  const status = read('../src/pages/StatusPage.tsx');
+  const home = read('../src/pages/HomePage.tsx');
+  const app = read('../src/App.tsx');
+  const discover = read('../src/pages/DiscoverPage.tsx');
+  assert.match(pricing, /Zexilla/);
+  assert.doesNotMatch(pricing, /ZenixMind|AI Models|Free Workspace/);
+  assert.match(pricing, /Community/);
+  assert.match(status, /Zexilla/);
+  assert.doesNotMatch(status, /ZenixMind Status/);
+  assert.match(home, /Discover people/);
+  assert.match(home, /Build your presence/);
+  assert.ok(app.includes('path="/discover" element={<DiscoverPage />}'));
+  assert.ok(discover.includes('Search names or usernames'));
+  assert.ok(discover.includes("from('profiles')"));
 });
