@@ -105,6 +105,8 @@ test('Zexilla is the social-first product identity while AI remains available', 
   assert.match(home, /Discover videos/);
   assert.match(home, /Find creators/);
   assert.match(home, /Create your first post/);
+  assert.match(home, /aria-label="Mobile navigation"/);
+  assert.match(home, /md:hidden[^\n]*overflow-x-auto/);
   assert.match(social, /Zexilla/);
   assert.match(app, /path="\/assistant"/);
   assert.match(manifest, /"name": "Zexilla"/);
