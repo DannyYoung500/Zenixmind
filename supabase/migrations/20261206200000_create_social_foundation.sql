@@ -82,14 +82,14 @@ create policy "Users unfollow from their own account"
 create policy "Post likes are public"
   on public.post_likes for select to anon, authenticated using (true);
 create policy "Users like posts as themselves"
-  on public.post_likes for insert to authenticated with check ((select auth.uid()) = user_id);
+  on public.post_likes for insert to authenticated with check ((select auth.uid()) = user_id and exists (select 1 from public.posts p where p.id = post_id and p.deleted_at is null));
 create policy "Users remove their own likes"
   on public.post_likes for delete to authenticated using ((select auth.uid()) = user_id);
 
 create policy "Public post comments are readable"
   on public.post_comments for select to anon, authenticated using (deleted_at is null);
 create policy "Users create comments as themselves"
-  on public.post_comments for insert to authenticated with check ((select auth.uid()) = author_id);
+  on public.post_comments for insert to authenticated with check ((select auth.uid()) = author_id and exists (select 1 from public.posts p where p.id = post_id and p.deleted_at is null));
 create policy "Users delete their own comments"
   on public.post_comments for delete to authenticated using ((select auth.uid()) = author_id);
 
