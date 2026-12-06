@@ -73,6 +73,7 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
         </Link>
         <nav className="hidden items-center gap-1 sm:flex">
           <Link to="/social" aria-current={active === 'feed' ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs ${active === 'feed' ? 'bg-white/[.09] text-white' : 'text-zinc-500 hover:text-white'}`}>Feed</Link>
+          <Link to="/discover" className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Discover</Link>
           <Link to="/videos" className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Videos</Link>
           {user && profile && <Link to={'/u/' + profile.username} className="rounded-full px-4 py-2 text-xs text-zinc-500 hover:text-white">Profile</Link>}
           <Link to="/assistant" className="ml-2 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300 hover:bg-white/[.06]"><Sparkles size={13}/> AI workspace</Link>
@@ -93,8 +94,9 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
 function SocialBottomNav({ profile }: { profile?: Profile | null }) {
   const { user } = useAuth();
   return (
-    <nav aria-label="Social navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-white/[.08] bg-[#09090b]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden">
+    <nav aria-label="Social navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[.08] bg-[#09090b]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden">
       <Link to="/social" className="flex flex-col items-center gap-1 py-1.5 text-zinc-200"><Users size={18}/><span className="text-[9px]">Feed</span></Link>
+      <Link to="/discover" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Users size={18}/><span className="text-[9px]">Discover</span></Link>
       <Link to="/videos" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><ImageIcon size={18}/><span className="text-[9px]">Videos</span></Link>
       <Link to="/assistant" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Sparkles size={18}/><span className="text-[9px]">AI</span></Link>
       <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/login'} className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"><Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} size="h-[19px] w-[19px]"/><span className="text-[9px]">Profile</span></Link>
