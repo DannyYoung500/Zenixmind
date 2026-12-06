@@ -474,7 +474,7 @@ export function VideosPage() {
         {loading || authLoading ? <div className="h-[65dvh] animate-pulse rounded-2xl bg-white/[.04]"/> : posts.length ? (
           <div className="grid snap-y snap-proximity gap-5 md:grid-cols-1">
             {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
-              <article key={post.id + '-' + index} className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0b0b0e]">
+              <article key={post.id + '-' + index} className="snap-start overflow-hidden rounded-2xl border border-white/[.08] bg-[#0b0b0e]">
                 <div className="bg-black"><AutoPlaySocialVideo src={item.url}/></div>
                 <div className="p-4">
                   <div className="flex items-center gap-2">
