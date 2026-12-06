@@ -116,3 +116,17 @@ test('Zexilla is the social-first product identity while AI remains available', 
   assert.match(document, /name="twitter:description" content="Connect with friends, share moments, discover videos and build your professional network on Zexilla\."/);
   assert.match(document, /property="og:url" content="https:\/\/zexilla\.vercel\.app"/);
 });
+
+
+test('public product pages use Zexilla social-network positioning consistently', () => {
+  const pricing = read('../src/pages/PricingPage.tsx');
+  const status = read('../src/pages/StatusPage.tsx');
+  const home = read('../src/pages/HomePage.tsx');
+  assert.match(pricing, /Zexilla/);
+  assert.doesNotMatch(pricing, /ZenixMind|AI Models|Free Workspace/);
+  assert.match(pricing, /Community/);
+  assert.match(status, /Zexilla/);
+  assert.doesNotMatch(status, /ZenixMind Status/);
+  assert.match(home, /Discover people/);
+  assert.match(home, /Build your presence/);
+});
