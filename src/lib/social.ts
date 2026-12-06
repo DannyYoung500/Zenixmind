@@ -3,7 +3,8 @@ export function normalizeUsername(value: string): string {
     .trim()
     .replace(/^@+/, '')
     .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9_-]/g, '')
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 24);
