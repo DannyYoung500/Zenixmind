@@ -366,7 +366,8 @@ export function SocialPage() {
             <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-600">The public square</p><h1 className="mt-1 text-2xl font-semibold tracking-[-.05em] sm:text-3xl">Community</h1><p className="mt-1 text-xs text-zinc-500">Ideas, conversations and creators from everywhere.</p></div>
             <Link to="/assistant" className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-400 hover:text-white sm:hidden"><Sparkles size={13}/> AI</Link>
           </div>
-          {user && <div className="mb-4"><PostComposer profile={profile} onPosted={() => void loadFeed()}/></div>}
+          {user && profile && <div className="mb-4"><PostComposer profile={profile} onPosted={() => void loadFeed()}/></div>}
+          {user && !profile && <div className="mb-4 rounded-2xl border border-white/[.08] bg-[#0c0c0f] px-4 py-4 text-xs text-zinc-500">{notice || 'Preparing your public profile…'}</div>}
           {!user && <div className="mb-4 rounded-2xl border border-white/[.09] bg-[#0c0c0f] p-4"><p className="text-sm font-medium">Join the conversation</p><p className="mt-1 text-xs text-zinc-500">Anyone can explore public posts. Sign in to publish, follow creators and reply.</p><div className="mt-3 flex gap-2"><Link to="/signup" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create account</Link><Link to="/login" className="rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300">Sign in</Link></div></div>}
           {notice && posts.length > 0 && <p role="alert" className="mb-3 rounded-xl border border-rose-400/15 bg-rose-400/[.05] px-3 py-2 text-xs text-rose-200">{notice}</p>}
           <div className="mb-3 flex gap-1 rounded-full border border-white/[.08] bg-[#0b0b0d] p-1">
