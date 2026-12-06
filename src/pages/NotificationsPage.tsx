@@ -23,6 +23,8 @@ type ActorProfile = {
 };
 
 type NotificationItem = NotificationRow & { actor: ActorProfile | null };
+type NotificationPreferences = { follows: boolean; likes: boolean; comments: boolean };
+const DEFAULT_PREFERENCES: NotificationPreferences = { follows: true, likes: true, comments: true };
 
 function describeNotification(item: NotificationItem) {
   const actor = item.actor?.display_name || 'Someone';
@@ -43,6 +45,9 @@ export function NotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [preferences, setPreferences] = useState<NotificationPreferences>(DEFAULT_PREFERENCES);
+  const [storedPreferences, setStoredPreferences] = useState<Record<string, unknown>>({});
+  const [savingPreferences, setSavingPreferences] = useState(false);
 
   const unreadCount = useMemo(() => items.filter(item => !item.read_at).length, [items]);
 
@@ -59,6 +64,25 @@ export function NotificationsPage() {
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
+
+      const { data: settings, error: settingsError } = await supabase
+        .from('user_settings')
+        .select('preferences')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (settingsError) throw settingsError;
+      const saved = settings?.preferences && typeof settings.preferences === 'object' && !Array.isArray(settings.preferences)
+        ? settings.preferences as Record<string, unknown>
+        : {};
+      const savedNotifications = saved.notifications && typeof saved.notifications === 'object' && !Array.isArray(saved.notifications)
+        ? saved.notifications as Record<string, unknown>
+        : {};
+      setStoredPreferences(saved);
+      setPreferences({
+        follows: savedNotifications.follows !== false,
+        likes: savedNotifications.likes !== false,
+        comments: savedNotifications.comments !== false
+      });
 
       const rows = (data || []) as NotificationRow[];
       const actorIds = [...new Set(rows.map(row => row.actor_id).filter((id): id is string => Boolean(id)))];
@@ -81,6 +105,27 @@ export function NotificationsPage() {
   }, [user?.id]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const savePreferences = async (key: keyof NotificationPreferences, enabled: boolean) => {
+    if (!user) return;
+    const next = { ...preferences, [key]: enabled };
+    setPreferences(next);
+    setSavingPreferences(true);
+    setNotice('');
+    const nextStored = { ...storedPreferences, notifications: next };
+    const { error } = await getSupabase().from('user_settings').upsert({
+      user_id: user.id,
+      preferences: nextStored,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (error) {
+      setPreferences(preferences);
+      setNotice(error.message || 'Could not save notification preferences.');
+    } else {
+      setStoredPreferences(nextStored);
+    }
+    setSavingPreferences(false);
+  };
 
   const markRead = async (id: string) => {
     if (!user) return;
@@ -133,7 +178,26 @@ export function NotificationsPage() {
 
         {notice && <p role="alert" className="mt-5 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-xs text-rose-200">{notice}</p>}
 
-        <section aria-label="Notification list" className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722]">
+        <section aria-label="Notification preferences" className="mt-6 rounded-2xl border border-white/[.08] bg-[#111722] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div><h2 className="text-sm font-medium">Notification preferences</h2><p className="mt-1 text-[11px] text-zinc-500">Choose which community activity appears in your inbox</p></div>
+            <span className="text-[10px] text-zinc-600">{savingPreferences ? 'Saving…' : 'Saved to your account'}</span>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {([
+              ['follows', 'New followers'],
+              ['likes', 'Post likes'],
+              ['comments', 'Comments']
+            ] as const).map(([key, label]) => (
+              <label key={key} className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/[.07] bg-black/20 px-3 py-3 text-xs text-zinc-300">
+                <input type="checkbox" checked={preferences[key]} disabled={savingPreferences} onChange={event => void savePreferences(key, event.target.checked)} className="h-4 w-4 accent-white"/>
+                {label}
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Notification list" className="mt-4 overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722]">
           {loading ? (
             <div className="space-y-3 p-5" role="status" aria-live="polite"><div className="h-14 animate-pulse rounded-xl bg-white/[.04]"/><div className="h-14 animate-pulse rounded-xl bg-white/[.04]"/><div className="h-14 animate-pulse rounded-xl bg-white/[.04]"/></div>
           ) : items.length === 0 ? (
