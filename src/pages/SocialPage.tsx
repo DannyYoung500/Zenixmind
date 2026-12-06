@@ -475,7 +475,7 @@ export function VideosPage() {
           <div className="grid snap-y snap-proximity gap-5 md:grid-cols-1">
             {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
               <article key={post.id + '-' + index} className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0b0b0e]">
-                <div className="bg-black"><video src={item.url} controls playsInline preload="metadata" className="max-h-[70dvh] w-full object-contain md:h-[480px]"/></div>
+                <div className="bg-black"><AutoPlaySocialVideo src={item.url}/></div>
                 <div className="p-4">
                   <div className="flex items-center gap-2">
                     <Avatar name={post.author_display_name} url={post.author_avatar_url} size="h-8 w-8"/>
