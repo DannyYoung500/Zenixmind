@@ -85,6 +85,12 @@ function PublicHome() {
           </nav>
           <div className="flex items-center gap-2"><Link to="/login" className="rounded-full px-3 py-2 text-xs font-semibold text-zinc-300 hover:text-white sm:px-4 sm:text-sm">Log in</Link><Link to="/signup" className="rounded-full bg-white px-4 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200 sm:px-5 sm:text-sm">Join Zexilla <ArrowRight className="ml-1 inline" size={14}/></Link></div>
         </div>
+        <nav aria-label="Mobile navigation" className="md:hidden flex items-center gap-2 overflow-x-auto border-t border-white/[.06] px-4 py-2 [scrollbar-width:none]">
+          <a href="#community" className="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-white/[.07] px-4 text-xs font-semibold text-white">Community</a>
+          <a href="#features" className="inline-flex min-h-[40px] shrink-0 items-center rounded-full px-4 text-xs font-medium text-zinc-400">Features</a>
+          <Link to="/videos" className="inline-flex min-h-[40px] shrink-0 items-center rounded-full px-4 text-xs font-medium text-zinc-400">Videos</Link>
+          <a href="#professionals" className="inline-flex min-h-[40px] shrink-0 items-center rounded-full px-4 text-xs font-medium text-zinc-400">Professionals</a>
+        </nav>
       </header>
 
       <section id="community" className="relative border-b border-white/[.06]">
