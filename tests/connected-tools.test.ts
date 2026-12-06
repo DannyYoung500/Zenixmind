@@ -81,4 +81,6 @@ test('health endpoint reports whether GitHub OAuth is actually configured', () =
   assert.match(status, /GITHUB_OAUTH_CLIENT_ID/);
   assert.match(status, /GITHUB_OAUTH_CLIENT_SECRET/);
   assert.match(status, /INTEGRATION_TOKEN_ENCRYPTION_KEY/);
+  assert.match(status, /required: false/);
+  assert.match(status, /check\.required !== false/);
 });
