@@ -396,6 +396,97 @@ export function SocialPage() {
   );
 }
 
+
+export function VideosPage() {
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
+
+  const loadVideos = useCallback(async () => {
+    setLoading(true);
+    setNotice('');
+    try {
+      const { data, error } = await getSupabase().from('social_post_feed').select('*').order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      const rows = ((data || []) as FeedPost[]).filter(post => Array.isArray(post.media) && post.media.some(item => item.type.startsWith('video/')));
+      if (user && rows.length) {
+        const { data: likes, error: likesError } = await getSupabase().from('post_likes').select('post_id').eq('user_id', user.id).in('post_id', rows.map(post => post.id));
+        if (likesError) throw likesError;
+        const liked = new Set((likes || []).map(row => row.post_id));
+        rows.forEach(post => { post.liked = liked.has(post.id); });
+      }
+      setPosts(rows);
+    } catch (error) {
+      setPosts([]);
+      setNotice(errorMessage(error, 'Could not load videos.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => { void loadVideos(); }, [loadVideos]);
+
+  const toggleLike = async (post: FeedPost) => {
+    if (!user) { navigate('/login'); return; }
+    const liked = !post.liked;
+    setPosts(current => current.map(item => item.id === post.id ? { ...item, liked, likes_count: Math.max(0, item.likes_count + (liked ? 1 : -1)) } : item));
+    const result = liked
+      ? await getSupabase().from('post_likes').insert({ post_id: post.id, user_id: user.id })
+      : await getSupabase().from('post_likes').delete().eq('post_id', post.id).eq('user_id', user.id);
+    if (result.error) void loadVideos();
+  };
+
+  const report = async (post: FeedPost) => {
+    if (!user) { navigate('/login'); return; }
+    const details = window.prompt('Tell us why this video should be reviewed.');
+    if (details === null) return;
+    const { error } = await getSupabase().from('content_reports').insert({ reporter_id: user.id, target_type: 'post', target_id: post.id, reason: 'other', details: details.trim().slice(0, 1000) });
+    setNotice(error ? errorMessage(error, 'Could not submit your report.') : 'Your report has been submitted for review.');
+  };
+
+  return (
+    <SocialFrame>
+      <main className="mx-auto max-w-[900px] px-3 py-5 pb-10 sm:px-6">
+        <div className="mb-5 flex items-end justify-between">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-600">Watch and discover</p><h1 className="mt-1 text-2xl font-semibold tracking-[-.05em]">Videos</h1><p className="mt-1 text-xs text-zinc-500">Short videos shared by the community.</p></div>
+          <Link to="/social" className="text-xs text-zinc-400 hover:text-white">Back to feed</Link>
+        </div>
+        {loading || authLoading ? <div className="h-[65dvh] animate-pulse rounded-2xl bg-white/[.04]"/> : posts.length ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
+              <article key={post.id + '-' + index} className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0b0b0e]">
+                <div className="bg-black"><video src={item.url} controls playsInline preload="metadata" className="max-h-[70dvh] w-full object-contain md:h-[480px]"/></div>
+                <div className="p-4">
+                  <div className="flex items-center gap-2">
+                    <Avatar name={post.author_display_name} url={post.author_avatar_url} size="h-8 w-8"/>
+                    <div className="min-w-0 flex-1"><Link to={'/u/' + post.author_username} className="block truncate text-xs font-semibold hover:underline">{post.author_display_name}</Link><p className="text-[10px] text-zinc-600">@{post.author_username} · {timeAgo(post.created_at)}</p></div>
+                    <button type="button" onClick={() => void report(post)} className="text-zinc-600 hover:text-rose-300" aria-label="Report video"><Flag size={15}/></button>
+                  </div>
+                  {post.body && <p className="mt-3 whitespace-pre-wrap break-words text-xs leading-5 text-zinc-300">{post.body}</p>}
+                  <div className="mt-3 flex items-center gap-5">
+                    <button type="button" onClick={() => void toggleLike(post)} aria-pressed={!!post.liked} className={post.liked ? 'inline-flex items-center gap-1.5 text-xs text-rose-400' : 'inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-rose-300'}><Heart size={15} fill={post.liked ? 'currentColor' : 'none'}/>{post.likes_count}</button>
+                    <Link to={'/social?post=' + post.id} className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white"><MessageCircle size={15}/>{post.comments_count}</Link>
+                    <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.origin + '/social?post=' + post.id); }} className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white"><Share2 size={14}/>Share</button>
+                  </div>
+                </div>
+              </article>
+            )))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] px-5 py-16 text-center">
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><ImageIcon size={20} className="text-zinc-500"/></div>
+            <p className="mt-4 text-sm font-medium">{notice ? 'Videos unavailable' : 'No videos yet'}</p>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Share the first short video with the ZenixMind community.'}</p>
+            {notice ? <button type="button" onClick={() => void loadVideos()} className="mt-4 rounded-full border border-white/[.12] px-4 py-2 text-xs text-zinc-300">Try again</button> : <Link to="/social" className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create a video post</Link>}
+          </div>
+        )}
+      </main>
+    </SocialFrame>
+  );
+}
+
 export function SocialProfilePage() {
   const { username = '' } = useParams();
   const { user } = useAuth();
