@@ -80,6 +80,18 @@ test('AI workspace remains available alongside social routes', () => {
   assert.match(read('../src/components/workspace-shell.tsx'), /label: 'Community'/);
 });
 
+test('Zexilla authentication forms use accessible mobile-friendly autofill semantics', () => {
+  const auth = read('../src/pages/LoginPage.tsx');
+  assert.match(auth, /htmlFor="login-email"/);
+  assert.match(auth, /id="login-email"/);
+  assert.match(auth, /autoComplete="email"/);
+  assert.match(auth, /autoComplete="current-password"/);
+  assert.match(auth, /autoComplete="new-password"/);
+  assert.match(auth, /autoComplete="name"/);
+  assert.match(auth, /min-h-\[48px\]/);
+  assert.match(auth, /aria-label="Show password"/);
+});
+
 test('Zexilla is the social-first product identity while AI remains available', () => {
   const home = read('../src/pages/HomePage.tsx');
   const social = read('../src/pages/SocialPage.tsx');
