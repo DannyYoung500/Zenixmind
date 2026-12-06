@@ -141,21 +141,25 @@ function PostComposer({ onPosted, profile }: { onPosted: () => void; profile: Pr
     try {
       const supabase = getSupabase();
       const media: MediaAsset[] = [];
+      const uploadedPaths: string[] = [];
       for (const [index, file] of files.entries()) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-80);
         const path = `${user.id}/${Date.now()}-${index}-${safeName}`;
         const { error: uploadError } = await supabase.storage.from('social-media').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type });
         if (uploadError) throw uploadError;
+        uploadedPaths.push(path);
         const { data } = supabase.storage.from('social-media').getPublicUrl(path);
         media.push({ url: data.publicUrl, path, type: file.type });
       }
       const { error } = await supabase.from('posts').insert({ author_id: user.id, body: text, media });
-      if (error) throw error;
+      if (error) { const cleanup = await supabase.storage.from('social-media').remove(uploadedPaths); if (cleanup.error) console.warn('Could not clean up unpublished media.'); throw error; }
       setBody('');
       setFiles([]);
       if (fileRef.current) fileRef.current.value = '';
       onPosted();
     } catch (error) {
+      const uploaded = (error as any)?.uploadedPaths as string[] | undefined;
+      if (uploaded?.length) await getSupabase().storage.from('social-media').remove(uploaded).catch(() => undefined);
       setNotice(errorMessage(error, 'Your post could not be published.'));
     } finally {
       setBusy(false);
