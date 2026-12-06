@@ -28,7 +28,7 @@ test('post validation trims content and rejects empty or oversized posts', () =>
 
 test('social foundation migration protects profiles, posts, follows, likes and replies with RLS', () => {
   const migration = read('../supabase/migrations/20261206200000_create_social_foundation.sql');
-  for (const table of ['profiles', 'posts', 'follows', 'post_likes', 'post_comments']) {
+  for (const table of ['profiles', 'posts', 'follows', 'post_likes', 'post_comments', 'user_blocks', 'content_reports']) {
     assert.match(migration, new RegExp(`create table public\\.${table}\\b`));
     assert.match(migration, new RegExp(`alter table public\\.${table} enable row level security`));
   }
@@ -36,6 +36,9 @@ test('social foundation migration protects profiles, posts, follows, likes and r
   assert.match(migration, /create policy/i);
   assert.match(migration, /unique index profiles_username_lower_uidx/i);
   assert.match(migration, /prevent_self_follow/i);
+  assert.match(migration, /prevent_self_block/i);
+  assert.match(migration, /Users submit content reports/i);
+  assert.match(migration, /blocked_id = posts\.author_id/i);
   assert.match(migration, /social_post_feed with \(security_invoker = true\)/i);
   assert.match(migration, /social-media/);
   assert.match(migration, /storage\.foldername\(name\)/);
@@ -52,6 +55,9 @@ test('social pages are public to browse while posting and interactions require a
   assert.match(social, /\.from\('post_likes'\)/);
   assert.match(social, /\.from\('follows'\)/);
   assert.match(social, /\.from\('post_comments'\)/);
+  assert.match(social, /\.from\('user_blocks'\)/);
+  assert.match(social, /\.from\('content_reports'\)/);
+  assert.match(social, /Report post/);
   assert.match(social, /MAX_MEDIA_FILES = 4/);
   assert.match(social, /MAX_MEDIA_BYTES = 25 \* 1024 \* 1024/);
   assert.match(social, /\.storage\.from\('social-media'\)/);
