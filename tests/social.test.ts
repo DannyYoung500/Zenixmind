@@ -55,6 +55,7 @@ test('social pages are public to browse while posting and interactions require a
   assert.match(social, /new IntersectionObserver/);
   assert.match(social, /video\.play\(\)/);
   assert.match(social, /muted loop playsInline/);
+  assert.match(social, /<AutoPlaySocialVideo src=\{item\.url\} \/>/);
   assert.match(app, /path="\/u\/:username" element=\{<SocialProfilePage \/>\}/);
   assert.match(social, /if \(!user\).*Sign in/i);
   assert.match(social, /\.from\('posts'\)/);
