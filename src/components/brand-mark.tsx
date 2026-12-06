@@ -4,7 +4,7 @@ import logoSrc from '../assets/logo.png';
 export function BrandMark({
   size = 44,
   className = '',
-  alt = 'ZenixMind official logo'
+  alt = 'Zexilla official logo'
 }: {
   size?: number;
   className?: string;

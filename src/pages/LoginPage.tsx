@@ -18,7 +18,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       await signIn(email, password);
-      navigate('/assistant');
+      navigate('/social');
     } catch (err: any) {
       setError(err.message || 'Unable to sign in. Please verify your credentials.');
     } finally {
@@ -33,7 +33,7 @@ export function LoginPage() {
       <header className="relative z-10 p-5 sm:p-8">
         <Link to="/" className="inline-flex items-center gap-2.5 text-zinc-400 hover:text-white transition-colors">
           <ArrowLeft size={16} />
-          <span className="text-xs font-medium">Back to ZenixMind</span>
+          <span className="text-xs font-medium">Back to Zexilla</span>
         </Link>
       </header>
 
@@ -41,14 +41,14 @@ export function LoginPage() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center justify-center gap-3">
             <BrandMark size={42} />
-            <span className="text-xl font-semibold tracking-tight">ZenixMind</span>
+            <span className="text-xl font-semibold tracking-tight">Zexilla</span>
           </div>
 
           <div className="rounded-[28px] border border-white/[.08] bg-[#0c0c0e]/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
             <div className="mb-6 text-center sm:text-left">
               <h1 className="text-2xl font-semibold tracking-tight text-white">Welcome back</h1>
               <p className="mt-1.5 text-xs text-zinc-500">
-                Log in to continue to your AI workspace.
+                Log in to join the Zexilla community.
               </p>
             </div>
 
@@ -111,7 +111,7 @@ export function LoginPage() {
           </div>
 
           <p className="mt-6 text-center text-[11px] text-zinc-600">
-            By signing in you agree to ZenixMind terms of service & privacy policy.
+            By signing in you agree to Zexilla terms of service & privacy policy.
           </p>
         </div>
       </div>
@@ -136,7 +136,7 @@ export function SignupPage() {
     setLoading(true);
     try {
       await signUp(email, password, name);
-      navigate('/assistant');
+      navigate('/social');
     } catch (err: any) {
       setError(err.message || 'Registration failed.');
     } finally {
@@ -151,7 +151,7 @@ export function SignupPage() {
       <header className="relative z-10 p-5 sm:p-8">
         <Link to="/" className="inline-flex items-center gap-2.5 text-zinc-400 hover:text-white transition-colors">
           <ArrowLeft size={16} />
-          <span className="text-xs font-medium">Back to ZenixMind</span>
+          <span className="text-xs font-medium">Back to Zexilla</span>
         </Link>
       </header>
 
@@ -159,14 +159,14 @@ export function SignupPage() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center justify-center gap-3">
             <BrandMark size={42} />
-            <span className="text-xl font-semibold tracking-tight">ZenixMind</span>
+            <span className="text-xl font-semibold tracking-tight">Zexilla</span>
           </div>
 
           <div className="rounded-[28px] border border-white/[.08] bg-[#0c0c0e]/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
             <div className="mb-6 text-center sm:text-left">
               <h1 className="text-2xl font-semibold tracking-tight text-white">Create your account</h1>
               <p className="mt-1.5 text-xs text-zinc-500">
-                Join ZenixMind to start thinking and creating.
+                Create your Zexilla account and join the conversation.
               </p>
             </div>
 
@@ -244,7 +244,7 @@ export function SignupPage() {
           </div>
 
           <p className="mt-6 text-center text-[11px] text-zinc-600">
-            By signing up you agree to ZenixMind terms of service & privacy policy.
+            By signing up you agree to Zexilla terms of service & privacy policy.
           </p>
         </div>
       </div>

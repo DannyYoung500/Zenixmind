@@ -34,7 +34,7 @@ function PageLoading() {
       <div className="flex flex-col items-center gap-4">
         <BrandMark size={48} className="logo-mark opacity-90" />
         <div className="h-6 w-6 rounded-full border-2 border-white/10 border-t-white/75 animate-spin" />
-        <p className="text-xs text-zinc-500 font-light tracking-wide">Loading ZenixMind…</p>
+        <p className="text-xs text-zinc-500 font-light tracking-wide">Loading Zexilla…</p>
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ const navigation = [
 
 export function WorkspaceShell({
   active = 'chat',
-  title = 'ZenixMind',
+  title = 'Zexilla',
   conversations = [],
   onOpenSettings,
   headerAction = 'none',
@@ -208,7 +208,7 @@ export function WorkspaceShell({
       <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-white/[.06] px-5">
         <Link to="/assistant" onClick={closeMobile} className="flex min-w-0 items-center gap-3">
           <BrandMark size={34} />
-          <span className="truncate text-[15px] font-semibold tracking-[-.035em] text-zinc-100">ZenixMind</span>
+          <span className="truncate text-[15px] font-semibold tracking-[-.035em] text-zinc-100">Zexilla</span>
         </Link>
         <button type="button" onClick={closeMobile} className="grid h-8 w-8 place-items-center rounded-lg text-zinc-500 hover:bg-white/[.06] hover:text-white md:hidden" aria-label="Close navigation">
           <X size={17} />
