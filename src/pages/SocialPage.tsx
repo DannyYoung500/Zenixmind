@@ -468,7 +468,7 @@ function ReelCard({ post, item, onLike, onReport }: { post: FeedPost; item: Medi
   };
 
   return (
-    <article className="relative isolate h-[calc(100svh-126px)] min-h-[520px] max-h-[900px] w-full snap-start overflow-hidden bg-black sm:h-[min(82svh,820px)] sm:rounded-2xl sm:border sm:border-white/10">
+    <article className="relative isolate aspect-[9/16] h-auto min-h-0 max-h-[calc(100svh-130px)] w-full snap-start overflow-hidden bg-black sm:mx-auto sm:max-w-[540px] sm:rounded-2xl sm:border sm:border-white/10">
       <video ref={videoRef} src={item.url} muted={muted} loop playsInline preload="metadata" onClick={togglePlayback}
         onLoadedMetadata={event => setDuration(event.currentTarget.duration)}
         onTimeUpdate={event => { const video = event.currentTarget; setProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }}
