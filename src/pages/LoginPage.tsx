@@ -7,7 +7,7 @@ import { useAuth } from '../lib/auth-context';
 function AuthShell({ mode, children }: { mode: 'login' | 'signup'; children: React.ReactNode }) {
   const isSignup = mode === 'signup';
   return (
-    <main className="min-h-screen bg-[#090a0c] text-white selection:bg-white/20">
+    <main className="min-h-screen bg-[#0b101a] text-white selection:bg-white/20">
       <header className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5" aria-label="Zexilla home">
           <BrandMark size={32}/><span className="text-base font-bold tracking-[-.04em]">ZEXILLA</span>
@@ -15,7 +15,7 @@ function AuthShell({ mode, children }: { mode: 'login' | 'signup'; children: Rea
         <Link to="/" className="text-xs font-medium text-zinc-400 transition hover:text-white">Back to home</Link>
       </header>
       <div className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_.82fr] lg:gap-20 lg:py-12">
-        <section className="relative hidden overflow-hidden rounded-[30px] border border-white/[.08] bg-[#111317] p-8 lg:block xl:p-12">
+        <section className="relative hidden overflow-hidden rounded-[30px] border border-white/[.08] bg-[#111722] p-8 lg:block xl:p-12">
           <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl"/>
           <div className="relative">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[.16em] text-zinc-300"><Users size={13}/> Your social world</p>
@@ -31,15 +31,15 @@ function AuthShell({ mode, children }: { mode: 'login' | 'signup'; children: Rea
         </section>
         <section className="mx-auto w-full max-w-md">
           <div className="mb-7 flex items-center gap-2.5 lg:hidden"><BrandMark size={30}/><span className="font-bold tracking-wide">ZEXILLA</span></div>
-          <div className="rounded-[26px] border border-white/[.09] bg-[#111317] p-6 shadow-2xl sm:p-8">
+          <div className="rounded-[26px] border border-white/[.09] bg-[#111722] p-6 shadow-2xl sm:p-8">
             <div className="mb-7">
               <p className="text-[10px] font-bold uppercase tracking-[.18em] text-zinc-500">{isSignup ? 'Join the community' : 'Welcome back'}</p>
               <h2 className="mt-2 text-3xl font-bold tracking-[-.04em]">{isSignup ? 'Create your account' : 'Log in to Zexilla'}</h2>
               <p className="mt-2 text-sm leading-6 text-zinc-400">{isSignup ? 'Set up your profile and start connecting.' : 'Continue to your feed, people and conversations.'}</p>
             </div>
             <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/[.08] bg-black/30 p-1">
-              <Link to="/login" aria-current={!isSignup ? 'page' : undefined} className={`min-h-[44px] rounded-lg py-3 text-center text-xs font-semibold transition ${!isSignup ? 'border border-white/10 bg-[#25272c] text-white' : 'text-zinc-500 hover:text-white'}`}>Log in</Link>
-              <Link to="/signup" aria-current={isSignup ? 'page' : undefined} className={`min-h-[44px] rounded-lg py-3 text-center text-xs font-semibold transition ${isSignup ? 'border border-white/10 bg-[#25272c] text-white' : 'text-zinc-500 hover:text-white'}`}>Sign up</Link>
+              <Link to="/login" aria-current={!isSignup ? 'page' : undefined} className={`min-h-[44px] rounded-lg py-3 text-center text-xs font-semibold transition ${!isSignup ? 'border border-white/10 bg-[#1d2b43] text-white' : 'text-zinc-500 hover:text-white'}`}>Log in</Link>
+              <Link to="/signup" aria-current={isSignup ? 'page' : undefined} className={`min-h-[44px] rounded-lg py-3 text-center text-xs font-semibold transition ${isSignup ? 'border border-white/10 bg-[#1d2b43] text-white' : 'text-zinc-500 hover:text-white'}`}>Sign up</Link>
             </div>
             {children}
             <p className="mt-6 text-center text-[11px] leading-5 text-zinc-500">{isSignup ? 'By creating an account, you agree to Zexilla’s terms and privacy policy.' : 'By logging in, you agree to Zexilla’s terms and privacy policy.'}</p>
@@ -57,7 +57,7 @@ function PasswordField({ value, onChange, signup = false }: { value: string; onC
     <div>
       <label htmlFor={signup ? 'signup-password' : 'login-password'} className="mb-2 block text-xs font-semibold text-zinc-300">Password</label>
       <div className="relative">
-        <input id={signup ? 'signup-password' : 'login-password'} name="password" type={visible ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 6 : undefined} required placeholder={signup ? 'At least 6 characters' : 'Enter your password'} className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#090a0c] px-4 pr-12 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/>
+        <input id={signup ? 'signup-password' : 'login-password'} name="password" type={visible ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} minLength={signup ? 6 : undefined} required placeholder={signup ? 'At least 6 characters' : 'Enter your password'} className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#0b101a] px-4 pr-12 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/>
         <button type="button" onClick={() => setVisible(v => !v)} aria-label={visible ? 'Hide password' : 'Show password'} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-zinc-500 hover:text-white">{visible ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
       </div>
     </div>
@@ -78,10 +78,10 @@ export function LoginPage() {
     finally { setLoading(false); }
   };
   return <AuthShell mode="login"><form onSubmit={handleSubmit} className="space-y-5">
-    <div><label htmlFor="login-email" className="mb-2 block text-xs font-semibold text-zinc-300">Email address</label><input id="login-email" name="email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" spellCheck={false} autoCapitalize="none" required placeholder="you@example.com" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#090a0c] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
+    <div><label htmlFor="login-email" className="mb-2 block text-xs font-semibold text-zinc-300">Email address</label><input id="login-email" name="email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" spellCheck={false} autoCapitalize="none" required placeholder="you@example.com" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#0b101a] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
     <PasswordField value={password} onChange={setPassword}/>
     {error && <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs leading-5 text-red-300">{error}</div>}
-    <button type="submit" disabled={loading} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Logging in…' : 'Log in'} {!loading && <ArrowRight size={16}/>}</button>
+    <button type="submit" disabled={loading} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 text-sm font-bold text-white transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Logging in…' : 'Log in'} {!loading && <ArrowRight size={16}/>}</button>
   </form></AuthShell>;
 }
 
@@ -100,10 +100,10 @@ export function SignupPage() {
     finally { setLoading(false); }
   };
   return <AuthShell mode="signup"><form onSubmit={handleSubmit} className="space-y-5">
-    <div><label htmlFor="signup-name" className="mb-2 block text-xs font-semibold text-zinc-300">Full name</label><input id="signup-name" name="name" type="text" value={name} onChange={e => setName(e.target.value)} autoComplete="name" required placeholder="Your name" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#090a0c] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
-    <div><label htmlFor="signup-email" className="mb-2 block text-xs font-semibold text-zinc-300">Email address</label><input id="signup-email" name="email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" spellCheck={false} autoCapitalize="none" required placeholder="you@example.com" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#090a0c] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
+    <div><label htmlFor="signup-name" className="mb-2 block text-xs font-semibold text-zinc-300">Full name</label><input id="signup-name" name="name" type="text" value={name} onChange={e => setName(e.target.value)} autoComplete="name" required placeholder="Your name" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#0b101a] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
+    <div><label htmlFor="signup-email" className="mb-2 block text-xs font-semibold text-zinc-300">Email address</label><input id="signup-email" name="email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" spellCheck={false} autoCapitalize="none" required placeholder="you@example.com" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#0b101a] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
     <PasswordField value={password} onChange={setPassword} signup/>
     {error && <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs leading-5 text-red-300">{error}</div>}
-    <button type="submit" disabled={loading} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Creating account…' : 'Create account'} {!loading && <ArrowRight size={16}/>}</button>
+    <button type="submit" disabled={loading} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 text-sm font-bold text-white transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Creating account…' : 'Create account'} {!loading && <ArrowRight size={16}/>}</button>
   </form></AuthShell>;
 }
