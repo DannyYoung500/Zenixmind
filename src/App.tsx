@@ -65,6 +65,8 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/status" element={<StatusPage />} />
+            <Route path="/social" element={<SocialPage />} />
+            <Route path="/u/:username" element={<SocialProfilePage />} />
             <Route path="/share/:token" element={<SharedConversationPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
