@@ -42,7 +42,7 @@ function AuthShell({ mode, children }: { mode: 'login' | 'signup'; children: Rea
               <Link to="/signup" aria-current={isSignup ? 'page' : undefined} className={`min-h-[44px] rounded-lg py-3 text-center text-xs font-semibold transition ${isSignup ? 'border border-white/10 bg-[#25272c] text-white' : 'text-zinc-500 hover:text-white'}`}>Sign up</Link>
             </div>
             {children}
-            <p className="mt-6 text-center text-[11px] leading-5 text-zinc-500">{isSignup ? 'By creating an account, you agree to our' : 'By logging in, you agree to our'} <Link to="/terms" className="text-zinc-300 underline underline-offset-2 hover:text-white">Terms</Link> and <Link to="/privacy" className="text-zinc-300 underline underline-offset-2 hover:text-white">Privacy Policy</Link>.</p>
+            <p className="mt-6 text-center text-[11px] leading-5 text-zinc-500">{isSignup ? 'By creating an account, you agree to Zexilla’s terms and privacy policy.' : 'By logging in, you agree to Zexilla’s terms and privacy policy.'}</p>
           </div>
           <p className="mt-5 text-center text-xs text-zinc-600">{isSignup ? 'Already have an account?' : 'New to Zexilla?'} <Link to={isSignup ? '/login' : '/signup'} className="font-semibold text-zinc-300 hover:text-white">{isSignup ? 'Log in' : 'Create an account'} <ArrowUpRight className="inline" size={12}/></Link></p>
         </section>
@@ -80,7 +80,6 @@ export function LoginPage() {
   return <AuthShell mode="login"><form onSubmit={handleSubmit} className="space-y-5">
     <div><label htmlFor="login-email" className="mb-2 block text-xs font-semibold text-zinc-300">Email address</label><input id="login-email" name="email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" spellCheck={false} autoCapitalize="none" required placeholder="you@example.com" className="min-h-[48px] w-full rounded-xl border border-white/10 bg-[#090a0c] px-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/35 focus:ring-2 focus:ring-white/10"/></div>
     <PasswordField value={password} onChange={setPassword}/>
-    <div className="flex justify-end"><Link to="/forgot-password" className="text-xs font-medium text-zinc-400 hover:text-white">Forgot password?</Link></div>
     {error && <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs leading-5 text-red-300">{error}</div>}
     <button type="submit" disabled={loading} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Logging in…' : 'Log in'} {!loading && <ArrowRight size={16}/>}</button>
   </form></AuthShell>;
