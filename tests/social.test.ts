@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeUsername, isValidUsername, validatePostText } from '../src/lib/social.ts';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+
+test('username normalization creates safe lowercase handles', () => {
+  assert.equal(normalizeUsername('  @Danny Young!  '), 'danny-young');
+  assert.equal(normalizeUsername('A__B.C'), 'a__bc');
+  assert.equal(normalizeUsername(''), '');
+});
+
+test('username validation enforces public handle constraints', () => {
+  assert.equal(isValidUsername('danny_young'), true);
+  assert.equal(isValidUsername('ab'), false);
+  assert.equal(isValidUsername('two words'), false);
+  assert.equal(isValidUsername('UpperCase'), false);
+  assert.equal(isValidUsername('a'.repeat(25)), false);
+});
+
+test('post validation trims content and rejects empty or oversized posts', () => {
+  assert.equal(validatePostText('  Hello ZenixMind  '), 'Hello ZenixMind');
+  assert.throws(() => validatePostText('   '), /write something/i);
+  assert.throws(() => validatePostText('x'.repeat(5001)), /5000/);
+});
+
+test('social foundation migration protects profiles, posts, follows, likes and replies with RLS', () => {
+  const migration = read('../supabase/migrations/20261206200000_create_social_foundation.sql');
+  for (const table of ['profiles', 'posts', 'follows', 'post_likes', 'post_comments']) {
+    assert.match(migration, new RegExp(`create table public\\.${table}\\b`));
+    assert.match(migration, new RegExp(`alter table public\\.${table} enable row level security`));
+  }
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /create policy/i);
+  assert.match(migration, /unique index profiles_username_lower_uidx/i);
+  assert.match(migration, /prevent_self_follow/i);
+});
+
+test('social pages are public to browse while posting and interactions require authentication', () => {
+  const app = read('../src/App.tsx');
+  const social = read('../src/pages/SocialPage.tsx');
+  assert.match(app, /path="\/social" element=\{<SocialPage \/>\}/);
+  assert.match(app, /path="\/u\/:username" element=\{<SocialProfilePage \/>\}/);
+  assert.match(social, /if \(!user\).*Sign in/i);
+  assert.match(social, /\.from\('posts'\)/);
+  assert.match(social, /\.from\('post_likes'\)/);
+  assert.match(social, /\.from\('follows'\)/);
+  assert.match(social, /\.from\('post_comments'\)/);
+});
+
+test('AI workspace remains available alongside social routes', () => {
+  const app = read('../src/App.tsx');
+  assert.match(app, /path="\/assistant"/);
+  assert.match(app, /path="\/assistant\/voice"/);
+  assert.match(app, /path="\/social"/);
+});
