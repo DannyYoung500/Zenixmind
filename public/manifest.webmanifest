@@ -1,7 +1,7 @@
 {
-  "name": "ZenixMind",
-  "short_name": "ZenixMind",
-  "description": "Your intelligent AI workspace for conversation, research, writing, voice, and personal library.",
+  "name": "Zexilla",
+  "short_name": "Zexilla",
+  "description": "Connect with people, share posts and videos, and discover creators on Zexilla.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050506",
