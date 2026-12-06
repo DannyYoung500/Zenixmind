@@ -97,7 +97,7 @@ function PublicHome() {
           <a href="#features" className="hover:text-white">Features</a>
           <a href="#experience" className="hover:text-white">Experience</a>
           <Link to="/pricing" className="hover:text-white">Pricing</Link>
-          <a href="#community" className="hover:text-white">Community</a>
+          <Link to="/social" className="hover:text-white">Community</Link>
         </nav>
         <div className="flex items-center gap-2">
           <Link to="/login" className="rounded-full px-4 py-2.5 text-[13px] text-zinc-300 hover:bg-white/[.06]">Sign in</Link>
@@ -151,9 +151,9 @@ function PublicHome() {
 
       <section id="community" className="border-t border-white/[.07] bg-[#050506] px-5 py-20 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-4xl rounded-[30px] bg-[#111114] px-7 py-14 text-center sm:px-12">
-          <h2 className="text-3xl font-semibold sm:text-5xl">Start with a thought.</h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-zinc-400">Open a real conversation and let ZenixMind help you move from question to action.</p>
-          <Link to="/signup" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#1c1c21] px-6 py-3 text-xs font-semibold text-white hover:bg-[#25252b]">Get started <ArrowRight size={14} /></Link>
+          <h2 className="text-3xl font-semibold sm:text-5xl">Connect with the world.</h2>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-zinc-400">Share ideas, discover creators and join the ZenixMind community — with your AI workspace always close by.</p>
+          <Link to="/social" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#1c1c21] px-6 py-3 text-xs font-semibold text-white hover:bg-[#25252b]">Explore community <ArrowRight size={14} /></Link>
         </div>
       </section>
 
