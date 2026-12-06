@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness, Heart, Image as ImageIcon, MessageCircle, Play, Search, Share2, Sparkles, Users, Video, Verified, UserRound, Compass } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness, Heart, Image as ImageIcon, MessageCircle, Play, Search, Share2, Sparkles, Users, Video, Verified, Compass } from 'lucide-react';
 import { BrandMark } from '../components/brand-mark';
 import { useAuth } from '../lib/auth-context';
 
