@@ -122,6 +122,8 @@ test('public product pages use Zexilla social-network positioning consistently',
   const pricing = read('../src/pages/PricingPage.tsx');
   const status = read('../src/pages/StatusPage.tsx');
   const home = read('../src/pages/HomePage.tsx');
+  const app = read('../src/App.tsx');
+  const discover = read('../src/pages/DiscoverPage.tsx');
   assert.match(pricing, /Zexilla/);
   assert.doesNotMatch(pricing, /ZenixMind|AI Models|Free Workspace/);
   assert.match(pricing, /Community/);
@@ -129,7 +131,7 @@ test('public product pages use Zexilla social-network positioning consistently',
   assert.doesNotMatch(status, /ZenixMind Status/);
   assert.match(home, /Discover people/);
   assert.match(home, /Build your presence/);
-  assert.match(app, /path="\\/discover" element=\\{<DiscoverPage \\/>\\}/);
-  assert.match(read('../src/pages/DiscoverPage.tsx'), /Search names or usernames/);
-  assert.match(read('../src/pages/DiscoverPage.tsx'), /from\\('profiles'\\)/);
+  assert.ok(app.includes('path="/discover" element={<DiscoverPage />}'));
+  assert.ok(discover.includes('Search names or usernames'));
+  assert.ok(discover.includes("from('profiles')"));
 });
