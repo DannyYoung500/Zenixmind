@@ -184,7 +184,7 @@ export function HomePage() {
 
   // The social feed is the primary signed-in destination; AI remains available in the workspace.
   if (user) {
-    return <Navigate to="/social" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <PublicHome />;
