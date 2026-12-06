@@ -79,3 +79,16 @@ test('AI workspace remains available alongside social routes', () => {
   assert.match(app, /path="\/social"/);
   assert.match(read('../src/components/workspace-shell.tsx'), /label: 'Community'/);
 });
+
+test('Zexilla is the social-first product identity while AI remains available', () => {
+  const home = read('../src/pages/HomePage.tsx');
+  const social = read('../src/pages/SocialPage.tsx');
+  const app = read('../src/App.tsx');
+  const manifest = read('../public/manifest.webmanifest');
+  assert.match(home, /Zexilla/);
+  assert.match(home, /Navigate to="\\/social"/);
+  assert.match(home, /to="\\/videos"/);
+  assert.match(social, /Zexilla/);
+  assert.match(app, /path="\\/assistant"/);
+  assert.match(manifest, /"name": "Zexilla"/);
+});
