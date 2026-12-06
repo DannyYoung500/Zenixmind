@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUp, Bell, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Bell, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X, Bookmark, CircleUserRound, Home, Menu, MoreHorizontal, Pause, Play, Search, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
 import { BrandMark } from '../components/brand-mark';
@@ -403,26 +403,117 @@ export function SocialPage() {
 }
 
 
-function AutoPlaySocialVideo({ src }: { src: string }) {
+function ReelCard({ post, item, onLike, onReport }: { post: FeedPost; item: MediaAsset; onLike: (post: FeedPost) => void; onReport: (post: FeedPost) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const [following, setFollowing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [shareNotice, setShareNotice] = useState('');
+  const { user } = useAuth();
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) void video.play().catch(() => undefined);
-        else video.pause();
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+          void video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+        } else {
+          video.pause();
+          setPlaying(false);
+        }
       }
-    }, { threshold: [0, 0.6, 1] });
+    }, { threshold: [0, 0.65, 1] });
     observer.observe(video);
     return () => { observer.disconnect(); video.pause(); };
   }, []);
-  return <video ref={videoRef} src={src} controls muted loop playsInline preload="metadata" className="max-h-[76dvh] w-full bg-black object-contain"/>;
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    else { video.pause(); setPlaying(false); }
+  };
+
+  const follow = async () => {
+    if (!user) { window.location.assign('/login'); return; }
+    const next = !following;
+    setFollowing(next);
+    const result = next
+      ? await getSupabase().from('follows').insert({ follower_id: user.id, following_id: post.author_id })
+      : await getSupabase().from('follows').delete().eq('follower_id', user.id).eq('following_id', post.author_id);
+    if (result.error) setFollowing(!next);
+  };
+
+  const share = async () => {
+    const url = window.location.origin + '/social?post=' + encodeURIComponent(post.id);
+    try {
+      if (navigator.share) await navigator.share({ title: 'Zexilla Reel', url });
+      else { await navigator.clipboard.writeText(url); setShareNotice('Link copied'); }
+    } catch { /* sharing was cancelled */ }
+  };
+
+  const seek = (value: number) => {
+    const video = videoRef.current;
+    if (!video || !Number.isFinite(video.duration)) return;
+    video.currentTime = (value / 100) * video.duration;
+    setProgress(value);
+  };
+  const formatTime = (seconds: number) => {
+    if (!Number.isFinite(seconds)) return '0:00';
+    return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+  };
+
+  return (
+    <article className="relative isolate aspect-[9/16] h-auto min-h-0 max-h-[calc(100svh-130px)] w-full snap-start overflow-hidden bg-black sm:mx-auto sm:max-w-[540px] sm:rounded-2xl sm:border sm:border-white/10">
+      <video ref={videoRef} src={item.url} muted={muted} loop playsInline preload="metadata" onClick={togglePlayback}
+        onLoadedMetadata={event => setDuration(event.currentTarget.duration)}
+        onTimeUpdate={event => { const video = event.currentTarget; setProgress(video.duration ? video.currentTime / video.duration * 100 : 0); }}
+        className="absolute inset-0 h-full w-full cursor-pointer object-cover" aria-label={'Video by ' + post.author_display_name}/>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75"/>
+      <button type="button" onClick={togglePlayback} aria-label={playing ? 'Pause video' : 'Play video'} className="absolute left-1/2 top-1/2 z-10 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-sm">
+        {playing ? <Pause size={26} fill="white"/> : <Play size={28} fill="white"/>}
+      </button>
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 pb-5 pt-4 sm:px-5">
+        <div className="flex items-center gap-2"><span className="text-2xl font-extrabold tracking-[-.06em]">Reels</span><span className="rounded-full bg-white/15 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider">For you</span></div>
+        <div className="flex items-center gap-4">
+          <button type="button" onClick={() => window.location.assign('/social')} aria-label="Create a video" className="text-white"><Camera size={23}/></button>
+          <button type="button" onClick={() => window.location.assign('/discover')} aria-label="Search creators" className="text-white"><Search size={24}/></button>
+          <button type="button" onClick={() => onReport(post)} aria-label="More video options" className="text-white"><MoreHorizontal size={25}/></button>
+        </div>
+      </div>
+      <div className="absolute bottom-8 right-3 z-20 flex flex-col items-center gap-5 sm:right-4">
+        <button type="button" onClick={() => onLike(post)} aria-label="Like video" aria-pressed={!!post.liked} className={post.liked ? 'flex flex-col items-center gap-1 text-rose-400' : 'flex flex-col items-center gap-1 text-white'}>
+          <Heart size={29} fill={post.liked ? 'currentColor' : 'none'} strokeWidth={2.2}/><span className="text-xs font-semibold">{post.likes_count || 0}</span>
+        </button>
+        <Link to={'/social?post=' + post.id} aria-label="Open comments" className="flex flex-col items-center gap-1 text-white"><MessageCircle size={29} strokeWidth={2.2}/><span className="text-xs font-semibold">{post.comments_count || 0}</span></Link>
+        <button type="button" onClick={() => void share()} aria-label="Share video" className="flex flex-col items-center gap-1 text-white"><Send size={27}/><span className="text-xs font-semibold">Share</span></button>
+        <button type="button" onClick={() => setSaved(value => !value)} aria-label={saved ? 'Remove saved video' : 'Save video'} aria-pressed={saved} className={saved ? 'flex flex-col items-center gap-1 text-sky-300' : 'flex flex-col items-center gap-1 text-white'}><Bookmark size={27} fill={saved ? 'currentColor' : 'none'}/><span className="text-xs font-semibold">{saved ? 'Saved' : 'Save'}</span></button>
+      </div>
+      <div className="absolute bottom-8 left-4 z-20 max-w-[calc(100%-104px)] sm:left-6 sm:max-w-[calc(100%-120px)]">
+        <div className="mb-3 flex items-center gap-2.5">
+          <Avatar name={post.author_display_name} url={post.author_avatar_url} size="h-10 w-10"/>
+          <div className="min-w-0"><Link to={'/u/' + post.author_username} className="block truncate text-sm font-bold text-white">{post.author_display_name}</Link><p className="text-[10px] text-white/70">@{post.author_username} · {timeAgo(post.created_at)}</p></div>
+          {user?.id !== post.author_id && <button type="button" onClick={() => void follow()} className="rounded-full border border-white/70 px-3 py-1.5 text-xs font-semibold text-white">{following ? 'Following' : 'Follow'}</button>}
+        </div>
+        {post.body && <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm font-medium leading-5 text-white [text-shadow:0_1px_4px_rgba(0,0,0,.8)]">{post.body}</p>}
+        {shareNotice && <p role="status" className="mt-1 text-xs text-emerald-200">{shareNotice}</p>}
+      </div>
+      <div className="absolute inset-x-0 bottom-0 z-30 flex items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pb-2 pt-7">
+        <span className="text-[10px] font-medium tabular-nums text-white">{formatTime(videoRef.current?.currentTime || 0)}</span>
+        <input aria-label="Video progress" type="range" min="0" max="100" step="0.1" value={progress} onChange={event => seek(Number(event.target.value))} className="h-1 min-w-0 flex-1 accent-white"/>
+        <span className="text-[10px] font-medium tabular-nums text-white">{formatTime(duration)}</span>
+        <button type="button" onClick={() => setMuted(value => !value)} aria-label={muted ? 'Unmute video' : 'Mute video'} className="ml-1 text-white">{muted ? <VolumeX size={19}/> : <Volume2 size={19}/>}</button>
+      </div>
+    </article>
+  );
 }
 
 export function VideosPage() {
   const { user, loading: authLoading } = useAuth();
-  const navigate = useNavigate();
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
@@ -452,7 +543,7 @@ export function VideosPage() {
   useEffect(() => { void loadVideos(); }, [loadVideos]);
 
   const toggleLike = async (post: FeedPost) => {
-    if (!user) { navigate('/login'); return; }
+    if (!user) { window.location.assign('/login'); return; }
     const liked = !post.liked;
     setPosts(current => current.map(item => item.id === post.id ? { ...item, liked, likes_count: Math.max(0, item.likes_count + (liked ? 1 : -1)) } : item));
     const result = liked
@@ -462,51 +553,50 @@ export function VideosPage() {
   };
 
   const report = async (post: FeedPost) => {
-    if (!user) { navigate('/login'); return; }
+    if (!user) { window.location.assign('/login'); return; }
     const details = window.prompt('Tell us why this video should be reviewed.');
     if (details === null) return;
     const { error } = await getSupabase().from('content_reports').insert({ reporter_id: user.id, target_type: 'post', target_id: post.id, reason: 'other', details: details.trim().slice(0, 1000) });
     setNotice(error ? errorMessage(error, 'Could not submit your report.') : 'Your report has been submitted for review.');
   };
 
+  const videos = posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => ({ post, item, key: post.id + '-' + index })));
+
   return (
-    <SocialFrame>
-      <main className="mx-auto max-w-[720px] px-3 py-5 pb-10 sm:px-6">
-        <div className="mb-5 flex items-end justify-between">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-600">Watch and discover</p><h1 className="mt-1 text-2xl font-semibold tracking-[-.05em]">Videos</h1><p className="mt-1 text-xs text-zinc-500">Short videos shared by the community.</p></div>
-          <Link to="/social" className="text-xs text-zinc-400 hover:text-white">Back to feed</Link>
+    <div className="min-h-[100dvh] bg-[#050505] pb-[76px] text-white sm:pb-0">
+      <header className="sticky top-0 z-40 border-b border-white/[.08] bg-[#080808]/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[62px] max-w-[1180px] items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-4"><Link to="/social" aria-label="Open menu" className="text-white"><Menu size={25}/></Link><h1 className="text-2xl font-extrabold tracking-[-.05em]">Reels</h1></div>
+          <nav aria-label="Reels navigation" className="flex items-center gap-5"><Link to="/social" aria-label="Create or upload" className="text-white"><Camera size={24}/></Link><Link to="/discover" aria-label="Search" className="text-white"><Search size={26}/></Link><button type="button" onClick={() => void loadVideos()} aria-label="Refresh reels" className="text-white"><MoreHorizontal size={27}/></button></nav>
         </div>
-        {loading || authLoading ? <div className="h-[65dvh] animate-pulse rounded-2xl bg-white/[.04]"/> : posts.length ? (
-          <div className="grid snap-y snap-proximity gap-5 md:grid-cols-1">
-            {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
-              <article key={post.id + '-' + index} className="snap-start overflow-hidden rounded-2xl border border-white/[.08] bg-[#111722]">
-                <div className="bg-black"><AutoPlaySocialVideo src={item.url}/></div>
-                <div className="p-4">
-                  <div className="flex items-center gap-2">
-                    <Avatar name={post.author_display_name} url={post.author_avatar_url} size="h-8 w-8"/>
-                    <div className="min-w-0 flex-1"><Link to={'/u/' + post.author_username} className="block truncate text-xs font-semibold hover:underline">{post.author_display_name}</Link><p className="text-[10px] text-zinc-600">@{post.author_username} · {timeAgo(post.created_at)}</p></div>
-                    <button type="button" onClick={() => void report(post)} className="text-zinc-600 hover:text-rose-300" aria-label="Report video"><Flag size={15}/></button>
-                  </div>
-                  {post.body && <p className="mt-3 whitespace-pre-wrap break-words text-xs leading-5 text-zinc-300">{post.body}</p>}
-                  <div className="mt-3 flex items-center gap-5">
-                    <button type="button" onClick={() => void toggleLike(post)} aria-pressed={!!post.liked} className={post.liked ? 'inline-flex items-center gap-1.5 text-xs text-rose-400' : 'inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-rose-300'}><Heart size={15} fill={post.liked ? 'currentColor' : 'none'}/>{post.likes_count}</button>
-                    <Link to={'/social?post=' + post.id} className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white"><MessageCircle size={15}/>{post.comments_count}</Link>
-                    <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.origin + '/social?post=' + post.id); }} className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-white"><Share2 size={14}/>Share</button>
-                  </div>
-                </div>
-              </article>
-            )))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-white/[.08] bg-[#111722] px-5 py-16 text-center">
-            <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><ImageIcon size={20} className="text-zinc-500"/></div>
-            <p className="mt-4 text-sm font-medium">{notice ? 'Videos unavailable' : 'No videos yet'}</p>
-            <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Share the first short video with the Zexilla community.'}</p>
-            {notice ? <button type="button" onClick={() => void loadVideos()} className="mt-4 rounded-full border border-white/[.12] px-4 py-2 text-xs text-zinc-300">Try again</button> : <Link to="/social" className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create a video post</Link>}
-          </div>
-        )}
+      </header>
+      {notice && <p role="alert" className="mx-auto max-w-[600px] px-4 py-2 text-xs text-rose-300">{notice}</p>}
+      <main className="mx-auto grid max-w-[1180px] grid-cols-1 gap-5 px-0 pt-0 sm:px-4 sm:pt-5 lg:grid-cols-[minmax(0,540px)_280px] lg:justify-center">
+        <section className="min-w-0">
+          {loading || authLoading ? <div className="mx-auto h-[78svh] w-full max-w-[540px] animate-pulse bg-white/[.04] sm:rounded-2xl"/> : videos.length ? (
+            <div className="snap-y snap-mandatory space-y-0 sm:space-y-5">
+              {videos.map(({post,item,key}) => <ReelCard key={key} post={post} item={item} onLike={toggleLike} onReport={report}/>)}
+            </div>
+          ) : (
+            <div className="mx-auto grid min-h-[70svh] max-w-[540px] place-items-center px-6 text-center">
+              <div><div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-white/[.04]"><Play size={23}/></div><h2 className="mt-5 text-lg font-semibold">{notice ? 'Reels are unavailable' : 'No videos yet'}</h2><p className="mt-2 text-sm leading-6 text-zinc-500">{notice || 'Be the first to share a short video with the Zexilla community.'}</p><Link to="/social" className="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-xs font-bold text-black">Create a video post</Link></div>
+            </div>
+          )}
+        </section>
+        <aside className="hidden space-y-4 pt-4 lg:block">
+          <div className="rounded-2xl border border-white/10 bg-[#111] p-5"><p className="text-xs font-bold">Discover on Zexilla</p><p className="mt-2 text-xs leading-5 text-zinc-500">Find creators, follow new voices and explore the community.</p><Link to="/discover" className="mt-4 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs">Discover creators</Link></div>
+          <div className="rounded-2xl border border-white/10 bg-[#111] p-5"><p className="text-xs font-bold">Share your moment</p><p className="mt-2 text-xs leading-5 text-zinc-500">Upload a video from your phone and let the community see it.</p><Link to="/social" className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-bold text-black">Create a post</Link></div>
+        </aside>
       </main>
-    </SocialFrame>
+      <nav aria-label="Mobile social navigation" className="fixed inset-x-0 bottom-0 z-50 grid h-[68px] grid-cols-6 border-t border-white/10 bg-[#101010]/95 px-2 pb-[max(5px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden">
+        <Link to="/social" className="flex flex-col items-center gap-1 text-zinc-400"><Home size={22}/><span className="text-[9px]">Home</span></Link>
+        <Link to="/videos" aria-current="page" className="flex flex-col items-center gap-1 text-white"><Play size={22} fill="white"/><span className="text-[9px]">Reels</span></Link>
+        <Link to="/discover" className="flex flex-col items-center gap-1 text-zinc-400"><Users size={22}/><span className="text-[9px]">Discover</span></Link>
+        <Link to="/notifications" className="flex flex-col items-center gap-1 text-zinc-400"><Bell size={22}/><span className="text-[9px]">Alerts</span></Link>
+        <Link to="/assistant" className="flex flex-col items-center gap-1 text-zinc-400"><Sparkles size={22}/><span className="text-[9px]">AI</span></Link>
+        <Link to={user ? '/social' : '/login'} className="flex flex-col items-center gap-1 text-zinc-400"><CircleUserRound size={22}/><span className="text-[9px]">Profile</span></Link>
+      </nav>
+    </div>
   );
 }
 
