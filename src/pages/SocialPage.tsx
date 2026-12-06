@@ -368,6 +368,7 @@ export function SocialPage() {
           </div>
           {user && <div className="mb-4"><PostComposer profile={profile} onPosted={() => void loadFeed()}/></div>}
           {!user && <div className="mb-4 rounded-2xl border border-white/[.09] bg-[#0c0c0f] p-4"><p className="text-sm font-medium">Join the conversation</p><p className="mt-1 text-xs text-zinc-500">Anyone can explore public posts. Sign in to publish, follow creators and reply.</p><div className="mt-3 flex gap-2"><Link to="/signup" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create account</Link><Link to="/login" className="rounded-full border border-white/[.1] px-4 py-2 text-xs text-zinc-300">Sign in</Link></div></div>}
+          {notice && posts.length > 0 && <p role="alert" className="mb-3 rounded-xl border border-rose-400/15 bg-rose-400/[.05] px-3 py-2 text-xs text-rose-200">{notice}</p>}
           <div className="mb-3 flex gap-1 rounded-full border border-white/[.08] bg-[#0b0b0d] p-1">
             <button type="button" onClick={() => setTab('for-you')} aria-pressed={tab === 'for-you'} className={`flex-1 rounded-full py-2 text-xs ${tab === 'for-you' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}>For you</button>
             <button type="button" onClick={() => setTab('following')} aria-pressed={tab === 'following'} className={`flex-1 rounded-full py-2 text-xs ${tab === 'following' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}>Following</button>
