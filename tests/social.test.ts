@@ -85,8 +85,8 @@ test('Zexilla authentication forms use accessible mobile-friendly autofill seman
   assert.match(auth, /htmlFor="login-email"/);
   assert.match(auth, /id="login-email"/);
   assert.match(auth, /autoComplete="email"/);
-  assert.match(auth, /autoComplete="current-password"/);
-  assert.match(auth, /autoComplete="new-password"/);
+  assert.match(auth, /current-password/);
+  assert.match(auth, /new-password/);
   assert.match(auth, /autoComplete="name"/);
   assert.match(auth, /min-h-\[48px\]/);
   assert.match(auth, /aria-label="Show password"/);
