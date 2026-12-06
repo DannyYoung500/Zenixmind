@@ -129,4 +129,7 @@ test('public product pages use Zexilla social-network positioning consistently',
   assert.doesNotMatch(status, /ZenixMind Status/);
   assert.match(home, /Discover people/);
   assert.match(home, /Build your presence/);
+  assert.match(app, /path="\\/discover" element=\\{<DiscoverPage \\/>\\}/);
+  assert.match(read('../src/pages/DiscoverPage.tsx'), /Search names or usernames/);
+  assert.match(read('../src/pages/DiscoverPage.tsx'), /from\\('profiles'\\)/);
 });
