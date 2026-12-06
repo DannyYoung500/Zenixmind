@@ -175,7 +175,7 @@ create policy "Users view their own submitted reports"
   on public.content_reports for select to authenticated
   using ((select auth.uid()) = reporter_id);
 
-grant select on public.user_blocks to authenticated;
+grant select on public.user_blocks to anon, authenticated;
 grant insert, delete on public.user_blocks to authenticated;
 grant select, insert on public.content_reports to authenticated;
 
