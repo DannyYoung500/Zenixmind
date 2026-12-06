@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Users, ArrowUpRight, Sparkles, Video, Compass, LoaderCircle } from 'lucide-react';
+import { Search, Users, ArrowUpRight, Sparkles, Compass, LoaderCircle } from 'lucide-react';
 import { BrandMark } from '../components/brand-mark';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
