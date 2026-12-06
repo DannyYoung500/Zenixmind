@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUp, Bell, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Bell, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, Video, X } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
 import { BrandMark } from '../components/brand-mark';
@@ -472,10 +472,16 @@ export function VideosPage() {
   return (
     <SocialFrame>
       <main className="mx-auto max-w-[720px] px-3 py-5 pb-10 sm:px-6">
-        <div className="mb-5 flex items-end justify-between">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-zinc-600">Watch and discover</p><h1 className="mt-1 text-2xl font-semibold tracking-[-.05em]">Videos</h1><p className="mt-1 text-xs text-zinc-500">Short videos shared by the community.</p></div>
-          <Link to="/social" className="text-xs text-zinc-400 hover:text-white">Back to feed</Link>
-        </div>
+        <section className="relative mb-6 min-h-[210px] overflow-hidden rounded-2xl border border-white/[.09] bg-[#111722] sm:min-h-[260px]">
+          <img src="https://images.pexels.com/photos/36729918/pexels-photo-36729918.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Friends enjoying a shared moment outdoors" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-center"/>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#080a10]/95 via-[#080a10]/65 to-[#080a10]/10"/>
+          <div className="relative flex min-h-[210px] max-w-xl flex-col items-start justify-center p-5 sm:min-h-[260px] sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-blue-200">Watch and discover</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-[-.06em] text-white sm:text-4xl">Discover videos from your community</h1>
+            <p className="mt-3 max-w-sm text-xs leading-5 text-zinc-300 sm:text-sm">Watch real moments, meet new creators and share videos with people who care about what you make.</p>
+            <Link to="/social" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-full bg-blue-500 px-4 text-xs font-bold text-white transition hover:bg-blue-400">Share a video <Video size={14}/></Link>
+          </div>
+        </section>
         {loading || authLoading ? <div className="h-[65dvh] animate-pulse rounded-2xl bg-white/[.04]"/> : posts.length ? (
           <div className="grid snap-y snap-proximity gap-5 md:grid-cols-1">
             {posts.flatMap(post => post.media.filter(item => item.type.startsWith('video/')).map((item, index) => (
