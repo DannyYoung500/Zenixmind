@@ -9,6 +9,7 @@ const { encryptIntegrationToken, decryptIntegrationToken, parseConnectedToolComm
 const { parseChatCommand, getCommandSuggestions, isUnknownSlashCommand } = await import('../src/lib/chat-commands.ts');
 const migration = read('../supabase/migrations/20261129090000_connected_tools.sql');
 const api = read('../api/_lib/connected-tools.ts');
+const status = read('../api/_lib/status-handler.ts');
 const router = read('../api/chat.ts');
 const stream = read('../api/chat/stream.ts');
 const ui = read('../src/pages/AssistantPage.tsx');
@@ -73,4 +74,11 @@ test('the chat composer recognizes GitHub tools instead of rejecting them as unk
   assert.deepEqual(parseChatCommand('/github repos'), { command: 'github', prompt: 'repos' });
   assert.equal(isUnknownSlashCommand('/github search portfolio'), false);
   assert.ok(getCommandSuggestions('/git').some(command => command.id === 'github'));
+});
+
+test('health endpoint reports whether GitHub OAuth is actually configured', () => {
+  assert.match(status, /name: 'github_oauth'/);
+  assert.match(status, /GITHUB_OAUTH_CLIENT_ID/);
+  assert.match(status, /GITHUB_OAUTH_CLIENT_SECRET/);
+  assert.match(status, /INTEGRATION_TOKEN_ENCRYPTION_KEY/);
 });
