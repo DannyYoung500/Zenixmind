@@ -108,4 +108,9 @@ test('Zexilla is the social-first product identity while AI remains available', 
   assert.match(social, /Zexilla/);
   assert.match(app, /path="\/assistant"/);
   assert.match(manifest, /"name": "Zexilla"/);
+  const document = read('../index.html');
+  assert.match(document, /<title>Zexilla \| Connect\. Share\. Grow\.<\/title>/);
+  assert.match(document, /property="og:description" content="Connect with friends, share moments, discover videos and build your professional network on Zexilla\."/);
+  assert.match(document, /name="twitter:description" content="Connect with friends, share moments, discover videos and build your professional network on Zexilla\."/);
+  assert.match(document, /property="og:url" content="https:\/\/zexilla\.vercel\.app"/);
 });
