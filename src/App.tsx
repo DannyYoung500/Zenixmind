@@ -1,43 +1,47 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth-context';
 import { BrandMark } from './components/brand-mark';
 import { ErrorBoundary } from './components/error-boundary';
 import { BroadcastBanner } from './components/broadcast-banner';
-import { HomePage } from './pages/HomePage';
-import { DashboardPage } from './pages/DashboardPage';
-import { AssistantPage } from './pages/AssistantPage';
-import { SharedConversationPage } from './pages/SharedConversationPage';
-import { VoicePage } from './pages/VoicePage';
-import { PricingPage } from './pages/PricingPage';
-import { LoginPage, SignupPage } from './pages/LoginPage';
-import { OwnerPage } from './pages/OwnerPage';
-import { OwnerActivityPage } from './pages/OwnerActivityPage';
-import { OwnerSecurityPage } from './pages/OwnerSecurityPage';
-import { OwnerUsagePage } from './pages/OwnerUsagePage';
-import { OwnerMemoryPage } from './pages/OwnerMemoryPage';
-import { OwnerBroadcastsPage } from './pages/OwnerBroadcastsPage';
-import { OwnerRateLimitsPage } from './pages/OwnerRateLimitsPage';
-import { OwnerFlagsPage } from './pages/OwnerFlagsPage';
-import { OwnerAuditPage } from './pages/OwnerAuditPage';
-import { OwnerSystemPage } from './pages/OwnerSystemPage';
-import { StatusPage } from './pages/StatusPage';
+
+const HomePage = lazy(() => import('./pages/HomePage').then(({ HomePage }) => ({ default: HomePage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then(({ DashboardPage }) => ({ default: DashboardPage })));
+const AssistantPage = lazy(() => import('./pages/AssistantPage').then(({ AssistantPage }) => ({ default: AssistantPage })));
+const SharedConversationPage = lazy(() => import('./pages/SharedConversationPage').then(({ SharedConversationPage }) => ({ default: SharedConversationPage })));
+const VoicePage = lazy(() => import('./pages/VoicePage'));
+const PricingPage = lazy(() => import('./pages/PricingPage').then(({ PricingPage }) => ({ default: PricingPage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then(({ LoginPage }) => ({ default: LoginPage })));
+const SignupPage = lazy(() => import('./pages/LoginPage').then(({ SignupPage }) => ({ default: SignupPage })));
+const OwnerPage = lazy(() => import('./pages/OwnerPage').then(({ OwnerPage }) => ({ default: OwnerPage })));
+const OwnerActivityPage = lazy(() => import('./pages/OwnerActivityPage'));
+const OwnerSecurityPage = lazy(() => import('./pages/OwnerSecurityPage'));
+const OwnerUsagePage = lazy(() => import('./pages/OwnerUsagePage'));
+const OwnerMemoryPage = lazy(() => import('./pages/OwnerMemoryPage'));
+const OwnerBroadcastsPage = lazy(() => import('./pages/OwnerBroadcastsPage'));
+const OwnerRateLimitsPage = lazy(() => import('./pages/OwnerRateLimitsPage'));
+const OwnerFlagsPage = lazy(() => import('./pages/OwnerFlagsPage'));
+const OwnerAuditPage = lazy(() => import('./pages/OwnerAuditPage'));
+const OwnerSystemPage = lazy(() => import('./pages/OwnerSystemPage'));
+const StatusPage = lazy(() => import('./pages/StatusPage'));
+
+function PageLoading() {
+  return (
+    <div className="min-h-screen bg-[#050506] text-zinc-400 grid place-items-center" role="status" aria-live="polite">
+      <div className="flex flex-col items-center gap-4">
+        <BrandMark size={48} className="logo-mark opacity-90" />
+        <div className="h-6 w-6 rounded-full border-2 border-white/10 border-t-white/75 animate-spin" />
+        <p className="text-xs text-zinc-500 font-light tracking-wide">Loading ZenixMind…</p>
+      </div>
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#050506] text-zinc-400 grid place-items-center">
-        <div className="flex flex-col items-center gap-4">
-          <BrandMark size={48} className="logo-mark opacity-90" />
-          <div className="h-6 w-6 rounded-full border-2 border-white/10 border-t-white/75 animate-spin" />
-          <p className="text-xs text-zinc-500 font-light tracking-wide">Loading ZenixMind…</p>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
@@ -56,6 +60,7 @@ export function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/pricing" element={<PricingPage />} />
@@ -78,6 +83,7 @@ export function App() {
             <Route path="/owner/audit" element={<ProtectedRoute><OwnerAuditPage /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ErrorBoundary>
