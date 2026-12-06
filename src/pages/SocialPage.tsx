@@ -68,7 +68,7 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
       <div className="mx-auto flex h-[62px] max-w-[1320px] items-center justify-between px-4 sm:px-6">
         <Link to="/social" className="flex items-center gap-2.5">
           <BrandMark size={31} />
-          <span className="text-[15px] font-semibold tracking-[-.04em]">ZenixMind</span>
+          <span className="text-[15px] font-semibold tracking-[-.04em]">Zexilla</span>
           <span className="hidden rounded-full border border-white/[.1] px-2 py-0.5 text-[9px] uppercase tracking-[.14em] text-zinc-500 sm:inline">Social</span>
         </Link>
         <nav className="hidden items-center gap-1 sm:flex">
@@ -83,7 +83,7 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
           ) : (
             <Link to="/login" className="rounded-full px-3 py-2 text-xs text-zinc-300 hover:bg-white/[.06]">Sign in</Link>
           )}
-          <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/signup'} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-zinc-200">{user ? 'My account' : 'Join ZenixMind'}</Link>
+          <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/signup'} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-zinc-200">{user ? 'My account' : 'Join Zexilla'}</Link>
         </div>
       </div>
     </header>
@@ -200,7 +200,7 @@ function PostCard({ post, onLike, onComment, onReport }: { post: FeedPost; onLik
   const share = async () => {
     const url = window.location.origin + '/social?post=' + encodeURIComponent(post.id);
     try {
-      if (navigator.share) await navigator.share({ title: 'ZenixMind post', url });
+      if (navigator.share) await navigator.share({ title: 'Zexilla post', url });
       else { await navigator.clipboard.writeText(url); setShareNotice('Link copied'); }
     } catch { /* user cancelled share */ }
   };
@@ -388,8 +388,8 @@ export function SocialPage() {
           </div>
         </section>
         <aside className="hidden space-y-4 lg:block">
-          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] p-5"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-600">Welcome to ZenixMind</p><h2 className="mt-3 text-lg font-semibold leading-6">Your voice belongs here.</h2><p className="mt-2 text-xs leading-5 text-zinc-500">Follow people, share what you are making and find conversations beyond your timeline.</p><Link to="/signup" className="mt-4 inline-flex items-center gap-2 text-xs text-zinc-200 hover:text-white">Create your account <ArrowUp size={13}/></Link></div>
-          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] p-5"><p className="text-xs font-semibold">Your AI workspace</p><p className="mt-1 text-[11px] leading-5 text-zinc-500">Need help creating a post, image or idea? ZenixMind AI is one tap away.</p><Link to="/assistant" className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-300"><Sparkles size={13}/> Open AI chat</Link></div>
+          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] p-5"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-600">Welcome to Zexilla</p><h2 className="mt-3 text-lg font-semibold leading-6">Your voice belongs here.</h2><p className="mt-2 text-xs leading-5 text-zinc-500">Follow people, share what you are making and find conversations beyond your timeline.</p><Link to="/signup" className="mt-4 inline-flex items-center gap-2 text-xs text-zinc-200 hover:text-white">Create your account <ArrowUp size={13}/></Link></div>
+          <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] p-5"><p className="text-xs font-semibold">Your AI workspace</p><p className="mt-1 text-[11px] leading-5 text-zinc-500">Need help creating a post, image or idea? Zexilla AI is one tap away.</p><Link to="/assistant" className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-300"><Sparkles size={13}/> Open AI chat</Link></div>
           <p className="px-2 text-[10px] leading-5 text-zinc-700">Be respectful. You can block, report and manage your privacy as community safety tools are rolled out.</p>
         </aside>
       </main>
@@ -496,7 +496,7 @@ export function VideosPage() {
           <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] px-5 py-16 text-center">
             <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><ImageIcon size={20} className="text-zinc-500"/></div>
             <p className="mt-4 text-sm font-medium">{notice ? 'Videos unavailable' : 'No videos yet'}</p>
-            <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Share the first short video with the ZenixMind community.'}</p>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Share the first short video with the Zexilla community.'}</p>
             {notice ? <button type="button" onClick={() => void loadVideos()} className="mt-4 rounded-full border border-white/[.12] px-4 py-2 text-xs text-zinc-300">Try again</button> : <Link to="/social" className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Create a video post</Link>}
           </div>
         )}
@@ -633,7 +633,7 @@ export function SocialProfilePage() {
         {loading ? <div className="h-48 animate-pulse rounded-2xl bg-white/[.04]"/> : !profile ? <div className="rounded-2xl border border-white/[.08] bg-[#0b0b0e] px-5 py-14 text-center"><p className="text-sm font-medium">{notice ? 'Profile temporarily unavailable' : 'Profile not found'}</p><p className="mt-2 text-xs text-zinc-600">{notice || 'This account may not exist.'}</p><Link to="/social" className="mt-4 inline-block text-xs text-zinc-300">Return to the feed</Link></div> : <>
           <section className="rounded-2xl border border-white/[.08] bg-[#0c0c0f] p-5 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-4"><div className="relative"><Avatar name={profile.display_name} url={profile.avatar_url} size="h-20 w-20 sm:h-24 sm:w-24"/>{isOwn && <button type="button" onClick={() => avatarInput.current?.click()} title="Change profile photo" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-[#0c0c0f] bg-white text-black"><Camera size={14}/></button>}<input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event => void uploadAvatar(event.target.files?.[0])}/></div><div className="min-w-0"><h1 className="truncate text-xl font-semibold tracking-[-.04em]">{profile.display_name}</h1><p className="mt-1 text-xs text-zinc-500">@{profile.username}</p><p className="mt-2 text-[11px] text-zinc-600">ZenixMind member</p></div></div>
+              <div className="flex min-w-0 items-center gap-4"><div className="relative"><Avatar name={profile.display_name} url={profile.avatar_url} size="h-20 w-20 sm:h-24 sm:w-24"/>{isOwn && <button type="button" onClick={() => avatarInput.current?.click()} title="Change profile photo" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-[#0c0c0f] bg-white text-black"><Camera size={14}/></button>}<input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event => void uploadAvatar(event.target.files?.[0])}/></div><div className="min-w-0"><h1 className="truncate text-xl font-semibold tracking-[-.04em]">{profile.display_name}</h1><p className="mt-1 text-xs text-zinc-500">@{profile.username}</p><p className="mt-2 text-[11px] text-zinc-600">Zexilla member</p></div></div>
               {isOwn ? <button type="button" onClick={() => setEditing(value => !value)} className="rounded-full border border-white/[.13] px-4 py-2 text-xs text-zinc-200 hover:bg-white/[.05]">{editing ? 'Cancel' : 'Edit profile'}</button> : <div className="flex flex-wrap gap-2">{user ? <><button type="button" onClick={() => void toggleFollow()} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${following ? 'border border-white/[.15] text-zinc-200' : 'bg-white text-black'}`}>{following ? <Check size={13}/> : <UserPlus size={13}/>} {following ? 'Following' : 'Follow'}</button><button type="button" onClick={() => void toggleBlock()} className="rounded-full border border-white/[.13] px-3 py-2 text-xs text-zinc-300">{blocked ? 'Unblock' : 'Block'}</button><button type="button" onClick={() => void reportProfile()} className="rounded-full border border-white/[.13] px-3 py-2 text-xs text-zinc-300">Report</button></> : <Link to="/login" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Follow</Link>}</div>}
             </div>
             {profile.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-zinc-300">{profile.bio}</p>}
