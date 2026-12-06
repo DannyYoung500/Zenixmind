@@ -88,10 +88,10 @@ test('Zexilla is the social-first product identity while AI remains available', 
   assert.match(home, /Zexilla/);
   assert.match(home, /Navigate to="\/social"/);
   assert.match(home, /to="\/videos"/);
-  assert.match(home, /Stories/);
+  assert.match(home, /Share your moments/);
   assert.match(home, /Professional network/);
   assert.match(home, /Discover videos/);
-  assert.match(home, /Explore people/);
+  assert.match(home, /Find creators/);
   assert.match(home, /Create your first post/);
   assert.match(social, /Zexilla/);
   assert.match(app, /path="\/assistant"/);
