@@ -49,6 +49,9 @@ test('social pages are public to browse while posting and interactions require a
   const social = read('../src/pages/SocialPage.tsx');
   const prompt = read('../api/_lib/zenix-system-prompt.ts');
   assert.match(app, /path="\/social" element=\{<SocialPage \/>\}/);
+  assert.match(app, /path="\/videos" element=\{<VideosPage \/>\}/);
+  assert.match(social, /export function VideosPage\(\)/);
+  assert.match(social, /Short videos shared by the community/);
   assert.match(app, /path="\/u\/:username" element=\{<SocialProfilePage \/>\}/);
   assert.match(social, /if \(!user\).*Sign in/i);
   assert.match(social, /\.from\('posts'\)/);
