@@ -26,6 +26,11 @@ function NetworkPreview() {
           <div className="flex items-center gap-2.5"><BrandMark size={26}/><span className="text-sm font-bold tracking-wide">ZEXILLA</span></div>
           <div className="flex items-center gap-3 text-zinc-500"><Search size={16}/><Bell size={16}/><Avatar initials="Y" tone="bg-blue-700"/></div>
         </div>
+        <div className="relative h-[190px] overflow-hidden sm:h-[245px]">
+          <img src="https://images.pexels.com/photos/36729918/pexels-photo-36729918.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Zexilla community friends sharing a moment together" loading="eager" fetchPriority="high" className="h-full w-full object-cover object-center"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#111722] via-black/10 to-black/5"/>
+          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4"><div><p className="text-[9px] font-bold uppercase tracking-[.2em] text-blue-200">Made for real connections</p><p className="mt-1 text-lg font-bold tracking-tight text-white sm:text-2xl">Your community, closer.</p></div><span className="hidden rounded-full border border-white/25 bg-black/30 px-3 py-2 text-[10px] text-white backdrop-blur sm:inline-flex">Connect · Share · Belong</span></div>
+        </div>
         <div className="grid grid-cols-[minmax(0,1fr)_155px]">
           <div className="min-w-0 border-r border-white/[.07]">
             <div className="flex items-center justify-between px-4 pb-2 pt-4"><div><p className="text-sm font-semibold">Your feed</p><p className="mt-0.5 text-[10px] text-zinc-500">A little closer to your world</p></div><span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-[9px] text-blue-200">For you</span></div>
