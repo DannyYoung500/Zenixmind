@@ -220,9 +220,6 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
-create policy "Public social media files are readable"
-  on storage.objects for select to anon, authenticated
-  using (bucket_id = 'social-media');
 create policy "Users upload to their own social media folder"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'social-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
