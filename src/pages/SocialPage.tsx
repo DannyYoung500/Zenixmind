@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUp, Camera, Check, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Camera, Check, Flag, Heart, Image as ImageIcon, LoaderCircle, MessageCircle, Send, Share2, Sparkles, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
 import { BrandMark } from '../components/brand-mark';
@@ -192,7 +192,7 @@ function PostComposer({ onPosted, profile }: { onPosted: () => void; profile: Pr
   );
 }
 
-function PostCard({ post, onLike, onComment }: { post: FeedPost; onLike: (post: FeedPost) => void; onComment: (post: FeedPost) => void }) {
+function PostCard({ post, onLike, onComment, onReport }: { post: FeedPost; onLike: (post: FeedPost) => void; onComment: (post: FeedPost) => void; onReport: (post: FeedPost) => void }) {
   const [shareNotice, setShareNotice] = useState('');
   const navigate = useNavigate();
   const media = Array.isArray(post.media) ? post.media : [];
@@ -221,7 +221,7 @@ function PostCard({ post, onLike, onComment }: { post: FeedPost; onLike: (post: 
             <button type="button" onClick={() => onComment(post)} className="inline-flex items-center gap-2 text-[11px] text-zinc-500 hover:text-white"><MessageCircle size={16}/><span>{post.comments_count || 0}</span></button>
 
             <button type="button" onClick={() => onLike(post)} className={`inline-flex items-center gap-2 text-[11px] ${post.liked ? 'text-rose-400' : 'text-zinc-500 hover:text-rose-300'}`} aria-pressed={!!post.liked}><Heart size={16} fill={post.liked ? 'currentColor' : 'none'}/><span>{post.likes_count || 0}</span></button>
-            <button type="button" onClick={() => void share()} className="inline-flex items-center gap-2 text-[11px] text-zinc-500 hover:text-white"><Share2 size={15}/><span className="hidden xs:inline">Share</span></button>
+            <button type="button" onClick={() => void share()} className="inline-flex items-center gap-2 text-[11px] text-zinc-500 hover:text-white"><Share2 size={15}/><span className="hidden xs:inline">Share</span></button><button type="button" onClick={() => onReport(post)} aria-label="Report post" title="Report post" className="inline-flex items-center gap-1.5 text-[11px] text-zinc-600 hover:text-rose-300"><Flag size={14}/><span className="hidden sm:inline">Report</span></button>
           </div>
           {shareNotice && <p className="mt-2 text-[10px] text-emerald-300" role="status">{shareNotice}</p>}
         </div>
@@ -350,6 +350,14 @@ export function SocialPage() {
     if (result.error) { setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: !liked, likes_count: Math.max(0, item.likes_count + (liked ? -1 : 1)) } : item)); setNotice(errorMessage(result.error, 'Could not update your like.')); }
   };
 
+  const reportPost = async (post: FeedPost) => {
+    if (!user) { setNotice('Sign in to report content.'); return; }
+    const details = window.prompt('Tell us why this post should be reviewed. Please do not include private information.');
+    if (details === null) return;
+    const { error } = await getSupabase().from('content_reports').insert({ reporter_id: user.id, target_type: 'post', target_id: post.id, reason: 'other', details: details.trim().slice(0, 1000) });
+    setNotice(error ? errorMessage(error, 'Could not submit your report.') : 'Thanks. Your report has been submitted for review.');
+  };
+
   const updateCommentCount = useCallback((postId: string, count: number) => {
     setPosts(current => current.map(item => item.id === postId ? { ...item, comments_count: count } : item));
   }, []);
@@ -375,7 +383,7 @@ export function SocialPage() {
             <button type="button" onClick={() => setTab('following')} aria-pressed={tab === 'following'} className={`flex-1 rounded-full py-2 text-xs ${tab === 'following' ? 'bg-white text-black' : 'text-zinc-500 hover:text-white'}`}>Following</button>
           </div>
           <div className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]">
-            {loading || authLoading ? <div className="space-y-4 p-6"><div className="h-4 w-32 animate-pulse rounded bg-white/[.06]"/><div className="h-16 animate-pulse rounded bg-white/[.04]"/><div className="h-16 animate-pulse rounded bg-white/[.04]"/></div> : posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onLike={toggleLike} onComment={setReplyingTo}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateCommentCount}/></div>}</div>) : <div className="px-5 py-14 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><Users size={20} className="text-zinc-500"/></div><p className="mt-4 text-sm font-medium">{notice ? 'Community feed unavailable' : 'It is quiet here for now'}</p><p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Be among the first to share something with the world.'}</p>{notice && <button type="button" onClick={() => void loadFeed()} className="mt-4 rounded-full border border-white/[.12] px-4 py-2 text-xs text-zinc-300">Try again</button>}</div>}
+            {loading || authLoading ? <div className="space-y-4 p-6"><div className="h-4 w-32 animate-pulse rounded bg-white/[.06]"/><div className="h-16 animate-pulse rounded bg-white/[.04]"/><div className="h-16 animate-pulse rounded bg-white/[.04]"/></div> : posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onLike={toggleLike} onComment={setReplyingTo} onReport={reportPost}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateCommentCount}/></div>}</div>) : <div className="px-5 py-14 text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-white/[.08] bg-white/[.03]"><Users size={20} className="text-zinc-500"/></div><p className="mt-4 text-sm font-medium">{notice ? 'Community feed unavailable' : 'It is quiet here for now'}</p><p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-zinc-600">{notice || 'Be among the first to share something with the world.'}</p>{notice && <button type="button" onClick={() => void loadFeed()} className="mt-4 rounded-full border border-white/[.12] px-4 py-2 text-xs text-zinc-300">Try again</button>}</div>}
           </div>
         </section>
         <aside className="hidden space-y-4 lg:block">
@@ -396,6 +404,7 @@ export function SocialProfilePage() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [following, setFollowing] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [notice, setNotice] = useState('');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -431,6 +440,9 @@ export function SocialProfilePage() {
         const { data: relation, error: followError } = await supabase.from('follows').select('follower_id').eq('follower_id', user.id).eq('following_id', nextProfile.id).maybeSingle();
         if (followError) throw followError;
         setFollowing(!!relation);
+        const { data: blockRelation, error: blockError } = await supabase.from('user_blocks').select('blocker_id').eq('blocker_id', user.id).eq('blocked_id', nextProfile.id).maybeSingle();
+        if (blockError) throw blockError;
+        setBlocked(!!blockRelation);
       }
     } catch (error) { setNotice(errorMessage(error, 'Could not load this profile.')); }
     finally { setLoading(false); }
@@ -446,6 +458,32 @@ export function SocialProfilePage() {
       ? await getSupabase().from('follows').insert({ follower_id: user.id, following_id: profile.id })
       : await getSupabase().from('follows').delete().eq('follower_id', user.id).eq('following_id', profile.id);
     if (result.error) { setFollowing(!next); setNotice(errorMessage(result.error, 'Could not update follow.')); }
+  };
+
+  const toggleBlock = async () => {
+    if (!user || !profile) { navigate('/login'); return; }
+    const next = !blocked;
+    setBlocked(next);
+    const result = next
+      ? await getSupabase().from('user_blocks').insert({ blocker_id: user.id, blocked_id: profile.id })
+      : await getSupabase().from('user_blocks').delete().eq('blocker_id', user.id).eq('blocked_id', profile.id);
+    if (result.error) { setBlocked(!next); setNotice(errorMessage(result.error, 'Could not update your block list.')); }
+  };
+
+  const reportProfile = async () => {
+    if (!user || !profile) { navigate('/login'); return; }
+    const details = window.prompt('Tell us why this profile should be reviewed. Please do not include private information.');
+    if (details === null) return;
+    const { error } = await getSupabase().from('content_reports').insert({ reporter_id: user.id, target_type: 'profile', target_id: profile.id, reason: 'other', details: details.trim().slice(0, 1000) });
+    setNotice(error ? errorMessage(error, 'Could not submit your report.') : 'Thanks. Your report has been submitted for review.');
+  };
+
+  const reportPost = async (post: FeedPost) => {
+    if (!user) { navigate('/login'); return; }
+    const details = window.prompt('Tell us why this post should be reviewed. Please do not include private information.');
+    if (details === null) return;
+    const { error } = await getSupabase().from('content_reports').insert({ reporter_id: user.id, target_type: 'post', target_id: post.id, reason: 'other', details: details.trim().slice(0, 1000) });
+    setNotice(error ? errorMessage(error, 'Could not submit your report.') : 'Thanks. Your report has been submitted for review.');
   };
 
   const saveProfile = async () => {
@@ -483,14 +521,14 @@ export function SocialProfilePage() {
           <section className="rounded-2xl border border-white/[.08] bg-[#0c0c0f] p-5 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-4"><div className="relative"><Avatar name={profile.display_name} url={profile.avatar_url} size="h-20 w-20 sm:h-24 sm:w-24"/>{isOwn && <button type="button" onClick={() => avatarInput.current?.click()} title="Change profile photo" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-[#0c0c0f] bg-white text-black"><Camera size={14}/></button>}<input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={event => void uploadAvatar(event.target.files?.[0])}/></div><div className="min-w-0"><h1 className="truncate text-xl font-semibold tracking-[-.04em]">{profile.display_name}</h1><p className="mt-1 text-xs text-zinc-500">@{profile.username}</p><p className="mt-2 text-[11px] text-zinc-600">ZenixMind member</p></div></div>
-              {isOwn ? <button type="button" onClick={() => setEditing(value => !value)} className="rounded-full border border-white/[.13] px-4 py-2 text-xs text-zinc-200 hover:bg-white/[.05]">{editing ? 'Cancel' : 'Edit profile'}</button> : user ? <button type="button" onClick={() => void toggleFollow()} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${following ? 'border border-white/[.15] text-zinc-200' : 'bg-white text-black'}`}>{following ? <Check size={13}/> : <UserPlus size={13}/>} {following ? 'Following' : 'Follow'}</button> : <Link to="/login" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Follow</Link>}
+              {isOwn ? <button type="button" onClick={() => setEditing(value => !value)} className="rounded-full border border-white/[.13] px-4 py-2 text-xs text-zinc-200 hover:bg-white/[.05]">{editing ? 'Cancel' : 'Edit profile'}</button> : <div className="flex flex-wrap gap-2">{user ? <><button type="button" onClick={() => void toggleFollow()} className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${following ? 'border border-white/[.15] text-zinc-200' : 'bg-white text-black'}`}>{following ? <Check size={13}/> : <UserPlus size={13}/>} {following ? 'Following' : 'Follow'}</button><button type="button" onClick={() => void toggleBlock()} className="rounded-full border border-white/[.13] px-3 py-2 text-xs text-zinc-300">{blocked ? 'Unblock' : 'Block'}</button><button type="button" onClick={() => void reportProfile()} className="rounded-full border border-white/[.13] px-3 py-2 text-xs text-zinc-300">Report</button></> : <Link to="/login" className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black">Follow</Link>}</div>}
             </div>
             {profile.bio && <p className="mt-5 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-zinc-300">{profile.bio}</p>}
             {profile.website && <a href={profile.website.startsWith('http') ? profile.website : `https://${profile.website}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-sky-300 hover:underline">{profile.website}</a>}
             {editing && isOwn && <div className="mt-6 grid gap-3 border-t border-white/[.08] pt-5"><label className="grid gap-1.5 text-[11px] text-zinc-500">Display name<input value={displayName} onChange={event => setDisplayName(event.target.value)} maxLength={50} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Username<input value={handle} onChange={event => setHandle(event.target.value)} maxLength={24} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Bio<textarea value={bio} onChange={event => setBio(event.target.value.slice(0, 160))} rows={3} className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><label className="grid gap-1.5 text-[11px] text-zinc-500">Website<input value={website} onChange={event => setWebsite(event.target.value)} placeholder="https://" className="rounded-xl border border-white/[.1] bg-black/30 px-3 py-2.5 text-sm text-white outline-none"/></label><div className="flex items-center justify-between"><span className="text-[10px] text-zinc-600">{bio.length}/160 characters</span><button type="button" onClick={() => void saveProfile()} disabled={saving} className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black disabled:opacity-40">{saving ? 'Saving…' : 'Save profile'}</button></div></div>}
           </section>
           {notice && <p role="alert" className="mt-3 text-xs text-rose-300">{notice}</p>}
-          <div className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]"><div className="border-b border-white/[.07] px-5 py-4"><h2 className="text-xs font-semibold">Posts</h2></div>{posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onLike={async item => { if (!user) { navigate('/login'); return; } const liked = !item.liked; setPosts(current => current.map(p => p.id === item.id ? { ...p, liked, likes_count: Math.max(0, p.likes_count + (liked ? 1 : -1)) } : p)); const result = liked ? await getSupabase().from('post_likes').insert({ post_id: item.id, user_id: user.id }) : await getSupabase().from('post_likes').delete().eq('post_id', item.id).eq('user_id', user.id); if (result.error) void load(); }} onComment={setReplyingTo}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateProfileCommentCount}/></div>})</div>) : <div className="px-5 py-12 text-center text-xs text-zinc-600">No posts yet.</div>}</div>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0a0a0c]"><div className="border-b border-white/[.07] px-5 py-4"><h2 className="text-xs font-semibold">Posts</h2></div>{posts.length ? posts.map(post => <div key={post.id}><PostCard post={post} onReport={reportPost} onLike={async item => { if (!user) { navigate('/login'); return; } const liked = !item.liked; setPosts(current => current.map(p => p.id === item.id ? { ...p, liked, likes_count: Math.max(0, p.likes_count + (liked ? 1 : -1)) } : p)); const result = liked ? await getSupabase().from('post_likes').insert({ post_id: item.id, user_id: user.id }) : await getSupabase().from('post_likes').delete().eq('post_id', item.id).eq('user_id', user.id); if (result.error) void load(); }} onComment={setReplyingTo}/>{replyingTo?.id === post.id && <div className="px-4 pb-4"><CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateProfileCommentCount}/></div>})</div>) : <div className="px-5 py-12 text-center text-xs text-zinc-600">No posts yet.</div>}</div>
         </>}
       </main>
     </SocialFrame>
