@@ -1,8 +1,7 @@
-import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { BrandMark } from '../components/brand-mark';
 import { useAuth } from '../lib/auth-context';
-import { ArrowRight, ArrowUpRight, Bot, Globe2, MessageCircle, Play, Users, Video, Image as ImageIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bot, Globe2, MessageCircle, Play, Users, Video } from 'lucide-react';
 
 const features = [
   { icon: Users, title: 'Find your people', body: 'Follow creators, meet communities and keep up with the conversations that matter.' },
