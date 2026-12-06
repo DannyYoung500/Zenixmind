@@ -174,3 +174,13 @@ test('production build runs the TypeScript check before tests and bundling', () 
   const pkg = JSON.parse(read('../package.json'));
   assert.equal(pkg.scripts.build, 'npm run lint && npm test && vite build');
 });
+
+
+test('route pages are lazy-loaded so the initial mobile bundle does not include every workspace screen', () => {
+  const app = read('../src/App.tsx');
+  assert.match(app, /import React, \{ lazy, Suspense \} from 'react'/);
+  assert.match(app, /lazy\(\(\) => import\('\.\/pages\/AssistantPage'\)/);
+  assert.match(app, /lazy\(\(\) => import\('\.\/pages\/OwnerPage'\)/);
+  assert.match(app, /<Suspense fallback=\{<PageLoading \/>\}>/);
+  assert.doesNotMatch(app, /import \{ AssistantPage \} from '\.\/pages\/AssistantPage'/);
+});
