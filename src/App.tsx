@@ -24,6 +24,8 @@ const OwnerFlagsPage = lazy(() => import('./pages/OwnerFlagsPage'));
 const OwnerAuditPage = lazy(() => import('./pages/OwnerAuditPage'));
 const OwnerSystemPage = lazy(() => import('./pages/OwnerSystemPage'));
 const StatusPage = lazy(() => import('./pages/StatusPage'));
+const SocialPage = lazy(() => import('./pages/SocialPage').then(({ SocialPage }) => ({ default: SocialPage })));
+const SocialProfilePage = lazy(() => import('./pages/SocialPage').then(({ SocialProfilePage }) => ({ default: SocialProfilePage })));
 
 function PageLoading() {
   return (
