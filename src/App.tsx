@@ -26,6 +26,7 @@ const OwnerSystemPage = lazy(() => import('./pages/OwnerSystemPage'));
 const StatusPage = lazy(() => import('./pages/StatusPage'));
 const SocialPage = lazy(() => import('./pages/SocialPage').then(({ SocialPage }) => ({ default: SocialPage })));
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage').then(({ DiscoverPage }) => ({ default: DiscoverPage })));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then(({ NotificationsPage }) => ({ default: NotificationsPage })));
 const SocialProfilePage = lazy(() => import('./pages/SocialPage').then(({ SocialProfilePage }) => ({ default: SocialProfilePage })));
 const VideosPage = lazy(() => import('./pages/SocialPage').then(({ VideosPage }) => ({ default: VideosPage })));
 
@@ -71,6 +72,7 @@ export function App() {
             <Route path="/status" element={<StatusPage />} />
             <Route path="/social" element={<SocialPage />} />
             <Route path="/discover" element={<DiscoverPage />} />
+            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
             <Route path="/videos" element={<VideosPage />} />
             <Route path="/u/:username" element={<SocialProfilePage />} />
             <Route path="/share/:token" element={<SharedConversationPage />} />
