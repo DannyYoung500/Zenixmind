@@ -94,7 +94,7 @@ async function ensureProfile(user: { id: string; email?: string; name?: string; 
 function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile'; profile?: Profile | null }) {
   const { user } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[.07] bg-[#0b101a]/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/[.08] bg-black/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[62px] max-w-[1320px] items-center justify-between px-4 sm:px-6">
         <Link to="/social" className="flex items-center gap-2.5">
           <BrandMark size={31} />
@@ -157,29 +157,31 @@ function SocialBottomNav({ profile }: { profile?: Profile | null }) {
   return (
     <nav
       aria-label="Social navigation"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[.08] bg-[#09090b]/95 px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[.08] bg-black/90 px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl sm:hidden"
     >
-      <Link to="/social" className="flex flex-col items-center gap-1 py-1.5 text-zinc-200">
-        <Users size={18} />
-        <span className="text-[9px]">Feed</span>
+      <Link to="/social" className="flex flex-col items-center gap-0.5 py-1.5 text-white">
+        <Users size={20} />
+        <span className="text-[9px] font-medium">Home</span>
       </Link>
-      <Link to="/discover" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500">
-        <Users size={18} />
+      <Link to="/discover" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-500">
+        <Users size={20} />
         <span className="text-[9px]">Discover</span>
       </Link>
-      <Link to="/videos" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500">
-        <ImageIcon size={18} />
-        <span className="text-[9px]">Videos</span>
+      <Link to="/social#composer" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-200">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow-lg shadow-white/10">
+          <ArrowUp size={18} />
+        </span>
+        <span className="text-[9px] font-medium">Create</span>
       </Link>
-      <Link to="/assistant" className="flex flex-col items-center gap-1 py-1.5 text-zinc-500">
-        <Sparkles size={18} />
-        <span className="text-[9px]">AI</span>
+      <Link to="/videos" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-500">
+        <ImageIcon size={20} />
+        <span className="text-[9px]">Videos</span>
       </Link>
       <Link
         to={user ? (profile ? '/u/' + profile.username : '/social') : '/login'}
-        className="flex flex-col items-center gap-1 py-1.5 text-zinc-500"
+        className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-500"
       >
-        <Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} size="h-[19px] w-[19px]" />
+        <Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} size="h-5 w-5" />
         <span className="text-[9px]">Profile</span>
       </Link>
     </nav>
@@ -188,7 +190,7 @@ function SocialBottomNav({ profile }: { profile?: Profile | null }) {
 
 function SocialFrame({ children, active, profile }: { children: React.ReactNode; active?: 'feed' | 'profile'; profile?: Profile | null }) {
   return (
-    <div className="min-h-[100dvh] bg-[#080a10] pb-20 text-zinc-100 sm:pb-8">
+    <div className="min-h-[100dvh] bg-black pb-20 text-[#E7E9EA] sm:pb-8">
       <SocialHeader active={active} profile={profile} />
       {children}
       <SocialBottomNav profile={profile} />
@@ -271,7 +273,7 @@ function PostComposer({ onPosted, profile }: { onPosted: () => void; profile: Pr
   };
 
   return (
-    <section className="rounded-2xl border border-white/[.09] bg-[#111722] p-4 sm:p-5">
+    <section id="composer" className="rounded-2xl border border-[#2F3336] bg-[#16181C] p-4 sm:p-5">
       <div className="flex gap-3">
         <Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} />
         <div className="min-w-0 flex-1">
@@ -337,7 +339,7 @@ function PostCard({ post, onLike }: { post: FeedPost; onLike: (post: FeedPost) =
   const navigate = useNavigate();
   const media = Array.isArray(post.media) ? post.media : [];
   return (
-    <article className="border-b border-white/[.075] px-4 py-5 sm:px-5" id={`post-${post.id}`}>
+    <article className="border-b border-[#2F3336] px-4 py-4 sm:px-5" id={`post-${post.id}`}>
       <div className="flex items-start gap-3">
         <button type="button" onClick={() => navigate(`/u/${post.author_username}`)}>
           <Avatar name={post.author_display_name} url={post.author_avatar_url} />
@@ -355,7 +357,7 @@ function PostCard({ post, onLike }: { post: FeedPost; onLike: (post: FeedPost) =
               {timeAgo(post.created_at)}
             </time>
           </div>
-          {post.body && <p className="mt-2 whitespace-pre-wrap break-words text-[13px] leading-6 text-zinc-200">{post.body}</p>}
+          {post.body && <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-[1.4] text-[#E7E9EA]">{post.body}</p>}
           {media.length > 0 && (
             <div className={`mt-3 grid gap-1.5 overflow-hidden rounded-xl ${media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {media.map((item, index) =>
@@ -367,18 +369,21 @@ function PostCard({ post, onLike }: { post: FeedPost; onLike: (post: FeedPost) =
               )}
             </div>
           )}
-          <div className="mt-4 flex items-center gap-4">
+          <div className="mt-3 flex max-w-md items-center justify-between text-[#71767B]">
+            <span className="inline-flex items-center gap-1.5 text-[13px] hover:text-sky-400">
+              <MessageCircle size={17} />
+              {post.comments_count || 0}
+            </span>
             <button
               type="button"
               onClick={() => onLike(post)}
-              className={`inline-flex items-center gap-2 text-[11px] ${post.liked ? 'text-rose-400' : 'text-zinc-500 hover:text-rose-300'}`}
+              className={`inline-flex items-center gap-1.5 text-[13px] ${post.liked ? 'text-rose-500' : 'hover:text-rose-400'}`}
             >
-              <Heart size={16} fill={post.liked ? 'currentColor' : 'none'} />
+              <Heart size={17} fill={post.liked ? 'currentColor' : 'none'} />
               <span>{post.likes_count || 0}</span>
             </button>
-            <span className="inline-flex items-center gap-2 text-[11px] text-zinc-500">
-              <MessageCircle size={16} />
-              {post.comments_count || 0}
+            <span className="inline-flex items-center gap-1.5 text-[13px] hover:text-emerald-400">
+              <Share2 size={16} />
             </span>
           </div>
         </div>
@@ -497,7 +502,7 @@ export function SocialPage() {
     <SocialFrame active="feed" profile={profile}>
       <main className="mx-auto grid max-w-[1100px] gap-6 px-3 py-4 sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0">
-          <div className="mb-3 overflow-hidden rounded-2xl border border-white/[.08] bg-[#0e131d]">
+          <div className="mb-3 overflow-hidden rounded-2xl border border-white/[.08] bg-black">
             <StoriesStrip profile={profile} onRefreshFeed={() => void loadFeed()} />
           </div>
           {user && profile && (
@@ -526,7 +531,7 @@ export function SocialPage() {
               {notice}
             </p>
           )}
-          <div className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0e131d]">
+          <div className="overflow-hidden border-y border-[#2F3336] bg-black sm:rounded-2xl sm:border">
             {loading || authLoading ? (
               <div className="space-y-4 p-6">
                 <div className="h-4 w-32 animate-pulse rounded bg-white/[.06]" />
@@ -545,12 +550,12 @@ export function SocialPage() {
           </div>
         </section>
         <aside className="hidden space-y-4 lg:block">
-          <div className="rounded-2xl border border-white/[.08] bg-[#111722] p-5">
+          <div className="rounded-2xl border border-[#2F3336] bg-[#16181C] p-5">
             <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-600">Welcome to ZEXILLA</p>
             <h2 className="mt-3 text-lg font-semibold leading-6">Your voice belongs here.</h2>
             <p className="mt-2 text-xs leading-5 text-zinc-500">Follow people, share what you are making and find conversations beyond your timeline.</p>
           </div>
-          <div className="rounded-2xl border border-white/[.08] bg-[#111722] p-5">
+          <div className="rounded-2xl border border-[#2F3336] bg-[#16181C] p-5">
             <p className="text-xs font-semibold">Your AI workspace</p>
             <p className="mt-1 text-[11px] leading-5 text-zinc-500">Need help creating a post or idea? ZEXILLA AI is one tap away.</p>
             <Link to="/assistant" className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-300">
@@ -603,7 +608,7 @@ export function VideosPage() {
         ) : posts.length ? (
           posts.map((post) => <PostCard key={post.id} post={post} onLike={() => undefined} />)
         ) : (
-          <p className="rounded-2xl border border-white/[.08] bg-[#111722] px-4 py-10 text-center text-sm text-zinc-500">
+          <p className="rounded-2xl border border-[#2F3336] bg-[#16181C] px-4 py-10 text-center text-sm text-zinc-500">
             No videos yet. Share one from the feed composer.
           </p>
         )}
@@ -669,7 +674,7 @@ export function SocialProfilePage() {
                 {profile.bio && <p className="mt-2 text-sm text-zinc-300">{profile.bio}</p>}
               </div>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#0e131d]">
+            <div className="overflow-hidden rounded-2xl border border-[#2F3336] bg-black">
               {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} onLike={() => undefined} />) : (
                 <p className="px-4 py-10 text-center text-sm text-zinc-500">No posts yet.</p>
               )}
