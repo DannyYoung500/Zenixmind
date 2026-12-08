@@ -35,6 +35,7 @@ function timeAgo(value: string) {
   return `${Math.floor(seconds / 86400)}d`;
 }
 
+/** Instagram-style story ring: warm → magenta → purple → indigo */
 function RingAvatar({
   name,
   url,
@@ -48,14 +49,14 @@ function RingAvatar({
 }) {
   const ring =
     state === 'unseen'
-      ? 'bg-gradient-to-tr from-white via-zinc-300 to-zinc-500'
+      ? 'bg-[conic-gradient(from_210deg,#FEDA77,#F58529,#DD2A7B,#8134AF,#515BD4,#FEDA77)]'
       : state === 'self'
-        ? 'bg-white/25'
+        ? 'bg-gradient-to-tr from-zinc-400 to-zinc-600'
         : 'bg-zinc-700';
   return (
-    <div className={`relative rounded-full p-[2px] ${ring}`} style={{ width: size + 4, height: size + 4 }}>
+    <div className={`relative rounded-full p-[2.5px] ${ring}`} style={{ width: size + 5, height: size + 5 }}>
       <div
-        className="grid place-items-center overflow-hidden rounded-full bg-[#1a1a1e] text-sm font-semibold text-zinc-200 ring-2 ring-[#050506]"
+        className="relative grid place-items-center overflow-hidden rounded-full bg-[#0a0a0c] text-sm font-semibold text-zinc-200 ring-2 ring-black"
         style={{ width: size, height: size }}
       >
         {(name || 'U').charAt(0).toUpperCase()}
@@ -64,8 +65,7 @@ function RingAvatar({
             src={url}
             alt=""
             referrerPolicy="no-referrer"
-            className="absolute h-full w-full rounded-full object-cover"
-            style={{ width: size, height: size }}
+            className="absolute inset-0 h-full w-full rounded-full object-cover"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
@@ -100,10 +100,7 @@ export async function loadStoryGroups(userId?: string | null): Promise<{
     const rows = (data || []) as StoryRow[];
     const authorIds = [...new Set(rows.map((r) => r.author_id))];
     const { data: profiles } = authorIds.length
-      ? await supabase
-          .from('profiles')
-          .select('id,username,display_name,avatar_url')
-          .in('id', authorIds)
+      ? await supabase.from('profiles').select('id,username,display_name,avatar_url').in('id', authorIds)
       : { data: [] as any[] };
 
     const byId = new Map((profiles || []).map((p: any) => [p.id, p]));
@@ -209,22 +206,12 @@ export function StoryViewer({
       <div className="flex gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
         {group.items.map((s, i) => (
           <div key={s.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/25">
-            <div
-              className="h-full bg-white transition-all duration-300"
-              style={{ width: i <= index ? '100%' : '0%' }}
-            />
+            <div className="h-full bg-white transition-all duration-300" style={{ width: i <= index ? '100%' : '0%' }} />
           </div>
         ))}
       </div>
       <div className="flex items-center gap-2 px-3 py-2">
-        <div className="relative">
-          <RingAvatar
-            name={group.displayName}
-            url={group.avatarUrl}
-            size={32}
-            state={group.hasUnseen ? 'unseen' : 'seen'}
-          />
-        </div>
+        <RingAvatar name={group.displayName} url={group.avatarUrl} size={32} state={group.hasUnseen ? 'unseen' : 'seen'} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold text-white">{group.username}</p>
           <p className="text-[10px] text-zinc-400">{timeAgo(item.created_at)}</p>
@@ -346,13 +333,13 @@ export function StoriesStrip({
   );
 
   return (
-    <div className="border-b border-white/[.06]">
-      <div className="flex gap-3 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="border-b border-white/[.06] bg-black/40">
+      <div className="flex gap-3.5 overflow-x-auto px-3 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           disabled={uploading}
           onClick={() => fileRef.current?.click()}
-          className="flex w-[4.6rem] shrink-0 flex-col items-center gap-1.5"
+          className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1.5"
         >
           <div className="relative">
             {myGroup ? (
@@ -379,7 +366,7 @@ export function StoriesStrip({
                 />
               </span>
             ) : (
-              <div className="grid h-16 w-16 place-items-center rounded-full border border-dashed border-white/20 bg-white/[.04]">
+              <div className="grid h-16 w-16 place-items-center rounded-full border border-dashed border-white/25 bg-white/[.04]">
                 {uploading ? (
                   <LoaderCircle size={20} className="animate-spin text-zinc-400" />
                 ) : (
@@ -387,11 +374,11 @@ export function StoriesStrip({
                 )}
               </div>
             )}
-            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-white text-black shadow">
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-sky-500 text-white shadow ring-2 ring-black">
               <Camera size={11} />
             </span>
           </div>
-          <span className="w-full truncate text-center text-[10px] text-zinc-500">Your story</span>
+          <span className="w-full truncate text-center text-[10px] font-medium text-zinc-400">Your story</span>
         </button>
         <input
           ref={fileRef}
@@ -405,9 +392,7 @@ export function StoriesStrip({
           }}
         />
 
-        {loading && (
-          <div className="flex items-center px-4 text-[11px] text-zinc-600">Loading stories…</div>
-        )}
+        {loading && <div className="flex items-center px-4 text-[11px] text-zinc-600">Loading stories…</div>}
 
         {!loading &&
           groups
@@ -417,17 +402,10 @@ export function StoriesStrip({
                 key={g.authorId}
                 type="button"
                 onClick={() => setViewer(g)}
-                className="flex w-[4.6rem] shrink-0 flex-col items-center gap-1.5"
+                className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1.5"
               >
-                <RingAvatar
-                  name={g.displayName}
-                  url={g.avatarUrl}
-                  size={64}
-                  state={g.hasUnseen ? 'unseen' : 'seen'}
-                />
-                <span className="w-full truncate text-center text-[10px] text-zinc-400">
-                  {g.username}
-                </span>
+                <RingAvatar name={g.displayName} url={g.avatarUrl} size={64} state={g.hasUnseen ? 'unseen' : 'seen'} />
+                <span className="w-full truncate text-center text-[10px] text-zinc-400">{g.username}</span>
               </button>
             ))}
       </div>
