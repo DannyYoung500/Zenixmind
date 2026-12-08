@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowUp, Bell, Flag, Heart, Image as ImageIcon, LoaderCircle,
-  MessageCircle, Share2, Users, X
+  ArrowLeft, ArrowUp, Bell, Heart, Image as ImageIcon, LoaderCircle,
+  MessageCircle, Send, Share2, Users, X
 } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { getSupabase } from '../lib/supabase';
@@ -33,6 +33,17 @@ type FeedPost = {
   likes_count: number;
   comments_count: number;
   liked?: boolean;
+};
+
+type Comment = {
+  id: string;
+  post_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
 };
 
 const MAX_MEDIA_FILES = 4;
@@ -84,7 +95,6 @@ function SocialHeader({ active = 'feed', profile }: { active?: 'feed' | 'profile
         <Link to="/social" className="flex items-center gap-2.5">
           <BrandMark size={31} />
           <span className="text-[15px] font-semibold tracking-[-.04em]">ZEXILLA</span>
-          <span className="hidden rounded-full border border-white/[.1] px-2 py-0.5 text-[9px] uppercase tracking-[.14em] text-zinc-500 sm:inline">Social</span>
         </Link>
         <nav className="hidden items-center gap-1 sm:flex">
           <Link to="/social" className={`rounded-full px-4 py-2 text-xs ${active === 'feed' ? 'bg-white/[.09] text-white' : 'text-zinc-500 hover:text-white'}`}>Feed</Link>
@@ -112,7 +122,7 @@ function SocialBottomNav({ profile }: { profile?: Profile | null }) {
     <nav aria-label="Social navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[.08] bg-black/90 px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl sm:hidden">
       <Link to="/social" className="flex flex-col items-center gap-0.5 py-1.5 text-white"><Users size={20} /><span className="text-[9px] font-medium">Home</span></Link>
       <Link to="/discover" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-500"><Users size={20} /><span className="text-[9px]">Discover</span></Link>
-      <Link to="/social#composer" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-200"><span className="grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow-lg shadow-white/10"><ArrowUp size={18} /></span><span className="text-[9px] font-medium">Create</span></Link>
+      <Link to="/social#composer" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-200"><span className="grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow-lg"><ArrowUp size={18} /></span><span className="text-[9px] font-medium">Create</span></Link>
       <Link to="/videos" className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-500"><ImageIcon size={20} /><span className="text-[9px]">Videos</span></Link>
       <Link to={user ? (profile ? '/u/' + profile.username : '/social') : '/login'} className="flex flex-col items-center gap-0.5 py-1.5 text-zinc-500"><Avatar name={profile?.display_name || user?.name || 'You'} url={profile?.avatar_url || user?.avatarUrl} size="h-5 w-5" /><span className="text-[9px]">Profile</span></Link>
     </nav>
@@ -211,40 +221,165 @@ function PostComposer({ onPosted, profile }: { onPosted: () => void; profile: Pr
   );
 }
 
-function PostCard({ post, onLike }: { post: FeedPost; onLike: (post: FeedPost) => void }) {
+function CommentsPanel({ post, onClose, onCountChange }: { post: FeedPost; onClose: () => void; onCountChange: (postId: string, count: number) => void }) {
+  const { user } = useAuth();
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  const load = useCallback(async () => {
+    const supabase = getSupabase();
+    let query = supabase.from('post_comments').select('id,post_id,author_id,body,created_at').eq('post_id', post.id).order('created_at', { ascending: true }).limit(100);
+    // soft-delete column is optional
+    try {
+      const { data, error } = await query.is('deleted_at', null);
+      if (error && /deleted_at|column/i.test(error.message)) {
+        const retry = await supabase.from('post_comments').select('id,post_id,author_id,body,created_at').eq('post_id', post.id).order('created_at', { ascending: true }).limit(100);
+        if (retry.error) { setNotice(errorMessage(retry.error, 'Could not load comments.')); return; }
+        await hydrate(retry.data || []);
+        return;
+      }
+      if (error) { setNotice(errorMessage(error, 'Could not load comments.')); return; }
+      await hydrate(data || []);
+    } catch (e) {
+      setNotice(errorMessage(e, 'Could not load comments.'));
+    }
+
+    async function hydrate(rows: any[]) {
+      const ids = [...new Set(rows.map((row) => row.author_id))];
+      const { data: profiles } = ids.length
+        ? await getSupabase().from('profiles').select('id,username,display_name,avatar_url').in('id', ids)
+        : { data: [] as any[] };
+      const byId = new Map((profiles || []).map((p: any) => [p.id, p]));
+      setComments(
+        rows.map((row) => ({
+          ...row,
+          username: byId.get(row.author_id)?.username || 'member',
+          display_name: byId.get(row.author_id)?.display_name || 'Member',
+          avatar_url: byId.get(row.author_id)?.avatar_url || null
+        }))
+      );
+      onCountChange(post.id, rows.length);
+    }
+  }, [post.id, onCountChange]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const send = async () => {
+    const text = value.trim();
+    if (!user) { setNotice('Sign in to comment.'); return; }
+    if (!text) return;
+    if (text.length > 2000) { setNotice('Comments must be 2000 characters or fewer.'); return; }
+    setBusy(true); setNotice('');
+    const { error } = await getSupabase().from('post_comments').insert({ post_id: post.id, author_id: user.id, body: text });
+    if (error) setNotice(errorMessage(error, 'Could not post your comment.'));
+    else {
+      setValue('');
+      await load();
+      // notify post author (best effort)
+      if (post.author_id !== user.id) {
+        try {
+          await getSupabase().from('notifications').insert({
+            recipient_id: post.author_id,
+            actor_id: user.id,
+            event_type: 'comment',
+            entity_type: 'post',
+            entity_id: post.id
+          });
+        } catch { /* optional */ }
+      }
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="border-t border-[#2F3336] bg-black/40 px-4 py-3 sm:px-5">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-xs font-semibold text-zinc-300">Comments</p>
+        <button type="button" onClick={onClose} className="text-zinc-500 hover:text-white" aria-label="Close comments"><X size={15} /></button>
+      </div>
+      <div className="max-h-56 space-y-3 overflow-y-auto">
+        {comments.length === 0 && !notice && <p className="text-[12px] text-zinc-600">Be the first to comment.</p>}
+        {comments.map((c) => (
+          <div key={c.id} className="flex gap-2.5">
+            <Avatar name={c.display_name} url={c.avatar_url} size="h-7 w-7" />
+            <div className="min-w-0 flex-1 rounded-xl bg-white/[.04] px-3 py-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[12px] font-semibold text-zinc-200">{c.display_name}</span>
+                <span className="text-[10px] text-zinc-600">{timeAgo(c.created_at)}</span>
+              </div>
+              <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] text-zinc-300">{c.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      {notice && <p className="mt-2 text-[11px] text-rose-300" role="alert">{notice}</p>}
+      <div className="mt-3 flex items-center gap-2">
+        <input
+          value={value}
+          onChange={(e) => setValue(e.target.value.slice(0, 2000))}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}
+          placeholder={user ? 'Write a comment…' : 'Sign in to comment'}
+          disabled={!user || busy}
+          className="min-h-10 flex-1 rounded-full border border-white/[.1] bg-black/40 px-4 text-[13px] text-white outline-none placeholder:text-zinc-600 focus:border-white/25"
+        />
+        <button type="button" onClick={() => void send()} disabled={!user || busy || !value.trim()} className="grid h-10 w-10 place-items-center rounded-full bg-[#1877F2] text-white disabled:opacity-40">
+          {busy ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={16} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PostCard({
+  post,
+  onLike,
+  openComments,
+  onToggleComments
+}: {
+  post: FeedPost;
+  onLike: (post: FeedPost) => void;
+  openComments: boolean;
+  onToggleComments: () => void;
+}) {
   const navigate = useNavigate();
   const media = Array.isArray(post.media) ? post.media : [];
   return (
-    <article className="border-b border-[#2F3336] px-4 py-4 sm:px-5" id={`post-${post.id}`}>
-      <div className="flex items-start gap-3">
-        <button type="button" onClick={() => navigate(`/u/${post.author_username}`)}>
-          <Avatar name={post.author_display_name} url={post.author_avatar_url} />
-        </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Link to={`/u/${post.author_username}`} className="truncate text-[13px] font-semibold text-zinc-100 hover:underline">{post.author_display_name}</Link>
-            <Link to={`/u/${post.author_username}`} className="truncate text-[11px] text-zinc-600">@{post.author_username}</Link>
-            <span className="text-[10px] text-zinc-700">·</span>
-            <time className="shrink-0 text-[10px] text-zinc-600" dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
-          </div>
-          {post.body && <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-[1.4] text-[#E7E9EA]">{post.body}</p>}
-          {media.length > 0 && (
-            <div className={`mt-3 grid gap-0.5 overflow-hidden rounded-xl ${media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {media.map((item, index) =>
-                item.type.startsWith('video/') ? (
-                  <video key={item.path || index} src={item.url} controls playsInline preload="metadata" className="max-h-[480px] w-full bg-black object-contain" />
-                ) : (
-                  <img key={item.path || index} src={item.url} alt="" loading="lazy" className="max-h-[480px] w-full bg-black object-cover" />
-                )
-              )}
+    <article className="border-b border-[#2F3336]" id={`post-${post.id}`}>
+      <div className="px-4 py-4 sm:px-5">
+        <div className="flex items-start gap-3">
+          <button type="button" onClick={() => navigate(`/u/${post.author_username}`)}>
+            <Avatar name={post.author_display_name} url={post.author_avatar_url} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Link to={`/u/${post.author_username}`} className="truncate text-[13px] font-semibold text-zinc-100 hover:underline">{post.author_display_name}</Link>
+              <Link to={`/u/${post.author_username}`} className="truncate text-[11px] text-zinc-600">@{post.author_username}</Link>
+              <span className="text-[10px] text-zinc-700">·</span>
+              <time className="shrink-0 text-[10px] text-zinc-600" dateTime={post.created_at}>{timeAgo(post.created_at)}</time>
             </div>
-          )}
-          <div className="mt-3 flex max-w-md items-center justify-between text-[#71767B]">
-            <span className="inline-flex items-center gap-1.5 text-[13px] hover:text-sky-400"><MessageCircle size={17} />{post.comments_count || 0}</span>
-            <button type="button" onClick={() => onLike(post)} className={`inline-flex items-center gap-1.5 text-[13px] ${post.liked ? 'text-rose-500' : 'hover:text-rose-400'}`}>
-              <Heart size={17} fill={post.liked ? 'currentColor' : 'none'} /><span>{post.likes_count || 0}</span>
-            </button>
-            <span className="inline-flex items-center gap-1.5 text-[13px] hover:text-emerald-400"><Share2 size={16} /></span>
+            {post.body && <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-[1.4] text-[#E7E9EA]">{post.body}</p>}
+            {media.length > 0 && (
+              <div className={`mt-3 grid gap-0.5 overflow-hidden rounded-xl ${media.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {media.map((item, index) =>
+                  item.type.startsWith('video/') ? (
+                    <video key={item.path || index} src={item.url} controls playsInline preload="metadata" className="max-h-[480px] w-full bg-black object-contain" />
+                  ) : (
+                    <img key={item.path || index} src={item.url} alt="" loading="lazy" className="max-h-[480px] w-full bg-black object-cover" />
+                  )
+                )}
+              </div>
+            )}
+            <div className="mt-3 flex max-w-md items-center justify-between text-[#71767B]">
+              <button type="button" onClick={onToggleComments} className={`inline-flex items-center gap-1.5 text-[13px] hover:text-sky-400 ${openComments ? 'text-sky-400' : ''}`}>
+                <MessageCircle size={17} />{post.comments_count || 0}
+              </button>
+              <button type="button" onClick={() => onLike(post)} className={`inline-flex items-center gap-1.5 text-[13px] ${post.liked ? 'text-rose-500' : 'hover:text-rose-400'}`}>
+                <Heart size={17} fill={post.liked ? 'currentColor' : 'none'} /><span>{post.likes_count || 0}</span>
+              </button>
+              <span className="inline-flex items-center gap-1.5 text-[13px] hover:text-emerald-400"><Share2 size={16} /></span>
+            </div>
           </div>
         </div>
       </div>
@@ -259,6 +394,7 @@ export function SocialPage() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const tab: 'for-you' | 'following' = searchParams.get('tab') === 'following' ? 'following' : 'for-you';
   const setTab = (next: 'for-you' | 'following') =>
     setSearchParams((current) => {
@@ -314,6 +450,10 @@ export function SocialPage() {
     if (result.error) void loadFeed();
   };
 
+  const updateCommentCount = useCallback((postId: string, count: number) => {
+    setPosts((current) => current.map((p) => (p.id === postId ? { ...p, comments_count: count } : p)));
+  }, []);
+
   return (
     <SocialFrame active="feed" profile={profile}>
       <main className="mx-auto grid max-w-[1100px] gap-6 px-3 py-4 sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -333,7 +473,19 @@ export function SocialPage() {
             {loading || authLoading ? (
               <div className="space-y-4 p-6"><div className="h-4 w-32 animate-pulse rounded bg-white/[.06]" /><div className="h-16 animate-pulse rounded bg-white/[.04]" /><div className="h-16 animate-pulse rounded bg-white/[.04]" /></div>
             ) : posts.length ? (
-              posts.map((post) => <PostCard key={post.id} post={post} onLike={toggleLike} />)
+              posts.map((post) => (
+                <div key={post.id}>
+                  <PostCard
+                    post={post}
+                    onLike={toggleLike}
+                    openComments={replyingTo === post.id}
+                    onToggleComments={() => setReplyingTo((id) => (id === post.id ? null : post.id))}
+                  />
+                  {replyingTo === post.id && (
+                    <CommentsPanel post={post} onClose={() => setReplyingTo(null)} onCountChange={updateCommentCount} />
+                  )}
+                </div>
+              ))
             ) : (
               <div className="px-5 py-14 text-center">
                 <Users size={20} className="mx-auto text-zinc-500" />
@@ -347,11 +499,11 @@ export function SocialPage() {
           <div className="rounded-2xl border border-[#2F3336] bg-[#16181C] p-5">
             <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-zinc-600">Welcome to ZEXILLA</p>
             <h2 className="mt-3 text-lg font-semibold leading-6">Photos, videos and people.</h2>
-            <p className="mt-2 text-xs leading-5 text-zinc-500">Follow friends, share moments and scroll a feed built around real media.</p>
+            <p className="mt-2 text-xs leading-5 text-zinc-500">Follow friends, share moments and join the conversation.</p>
           </div>
           <div className="rounded-2xl border border-[#2F3336] bg-[#16181C] p-5">
             <p className="text-xs font-semibold">Discover people</p>
-            <p className="mt-1 text-[11px] leading-5 text-zinc-500">Find friends, creators and new voices across ZEXILLA.</p>
+            <p className="mt-1 text-[11px] leading-5 text-zinc-500">Find friends and grow your Following feed.</p>
             <Link to="/discover" className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/[.1] px-3 py-2 text-[10px] text-zinc-300"><Users size={13} /> Open Discover</Link>
           </div>
         </aside>
@@ -380,7 +532,9 @@ export function VideosPage() {
     <SocialFrame profile={profile}>
       <main className="mx-auto max-w-2xl px-3 py-4 sm:px-4">
         <h1 className="mb-4 text-lg font-semibold">Videos</h1>
-        {loading ? <p className="text-sm text-zinc-500">Loading…</p> : posts.length ? posts.map((post) => <PostCard key={post.id} post={post} onLike={() => undefined} />) : (
+        {loading ? <p className="text-sm text-zinc-500">Loading…</p> : posts.length ? posts.map((post) => (
+          <PostCard key={post.id} post={post} onLike={() => undefined} openComments={false} onToggleComments={() => undefined} />
+        )) : (
           <p className="rounded-2xl border border-[#2F3336] bg-[#16181C] px-4 py-10 text-center text-sm text-zinc-500">No videos yet. Share one from the feed.</p>
         )}
       </main>
@@ -395,7 +549,11 @@ export function SocialProfilePage() {
   const [me, setMe] = useState<Profile | null>(null);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [following, setFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+
   useEffect(() => { if (user) void ensureProfile(user).then(setMe).catch(() => undefined); }, [user?.id]);
+
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -406,10 +564,34 @@ export function SocialProfilePage() {
         if (prof) {
           const { data } = await supabase.from('social_post_feed').select('*').eq('author_id', (prof as Profile).id).order('created_at', { ascending: false }).limit(40);
           setPosts((data || []) as FeedPost[]);
+          if (user && user.id !== (prof as Profile).id) {
+            const { data: f } = await supabase.from('follows').select('following_id').eq('follower_id', user.id).eq('following_id', (prof as Profile).id).maybeSingle();
+            setFollowing(!!f);
+          }
         } else setPosts([]);
       } catch { setProfile(null); setPosts([]); } finally { setLoading(false); }
     })();
-  }, [username]);
+  }, [username, user?.id]);
+
+  const toggleFollow = async () => {
+    if (!user || !profile || user.id === profile.id) return;
+    setFollowBusy(true);
+    try {
+      if (following) {
+        await getSupabase().from('follows').delete().eq('follower_id', user.id).eq('following_id', profile.id);
+        setFollowing(false);
+      } else {
+        await getSupabase().from('follows').insert({ follower_id: user.id, following_id: profile.id });
+        setFollowing(true);
+        try {
+          await getSupabase().from('notifications').insert({
+            recipient_id: profile.id, actor_id: user.id, event_type: 'follow', entity_type: 'profile', entity_id: user.id
+          });
+        } catch { /* optional */ }
+      }
+    } finally { setFollowBusy(false); }
+  };
+
   return (
     <SocialFrame active="profile" profile={me}>
       <main className="mx-auto max-w-2xl px-3 py-6 sm:px-4">
@@ -418,14 +600,21 @@ export function SocialProfilePage() {
           <>
             <div className="mb-6 flex items-start gap-4">
               <Avatar name={profile.display_name} url={profile.avatar_url} size="h-20 w-20" />
-              <div>
+              <div className="min-w-0 flex-1">
                 <h1 className="text-xl font-semibold">{profile.display_name}</h1>
                 <p className="text-sm text-zinc-500">@{profile.username}</p>
                 {profile.bio && <p className="mt-2 text-sm text-zinc-300">{profile.bio}</p>}
+                {user && user.id !== profile.id && (
+                  <button type="button" disabled={followBusy} onClick={() => void toggleFollow()} className={`mt-3 inline-flex h-9 items-center rounded-full px-4 text-xs font-semibold ${following ? 'border border-white/15 text-zinc-200' : 'bg-[#1877F2] text-white'}`}>
+                    {followBusy ? '…' : following ? 'Following' : 'Follow'}
+                  </button>
+                )}
               </div>
             </div>
             <div className="overflow-hidden rounded-2xl border border-[#2F3336] bg-black">
-              {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} onLike={() => undefined} />) : <p className="px-4 py-10 text-center text-sm text-zinc-500">No posts yet.</p>}
+              {posts.length ? posts.map((p) => (
+                <PostCard key={p.id} post={p} onLike={() => undefined} openComments={false} onToggleComments={() => undefined} />
+              )) : <p className="px-4 py-10 text-center text-sm text-zinc-500">No posts yet.</p>}
             </div>
           </>
         )}
